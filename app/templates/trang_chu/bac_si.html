@@ -1,0 +1,23 @@
+<div class="tieu-de"><div><h1>Xin chào, {{ d.ten.ho_ten }}</h1>
+<p class="ghi-chu">{{ d.ten.chuyen_khoa }} · {{ thu }}, {{ ngay.strftime('%d/%m/%Y') }}</p></div></div>
+<div class="kpi">
+  <div class="tile"><span class="nhan">Lịch trong ngày</span><span class="so">{{ d.lich|length }}</span></div>
+  <div class="tile"><span class="nhan">Đã ghi lần khám</span><span class="so">{{ d.da_ghi }}</span></div>
+  <div class="tile can-lam"><span class="nhan">Chờ ghi lần khám</span><span class="so">{{ d.cho_ghi }}</span></div>
+  <div class="tile"><span class="nhan">Lần khám 30 ngày trước và hôm nay</span><span class="so">{{ d.so_30 }}</span></div>
+</div>
+<div class="hai-cot">
+  <section class="khoi rong"><div class="khoi-dau"><h2>Lịch của tôi trong ngày</h2><a href="{{ url_for('benh_an.danh_sach') }}">Bệnh án ›</a></div>
+  <div class="card bang"><table><tr><th>Giờ</th><th>Bệnh nhân</th><th>Trạng thái</th><th></th></tr>
+  {% for l in d.lich %}<tr><td>{{ l.thoi_gian_bd.strftime('%H:%M') }}</td>
+  <td><a href="{{ url_for('benh_an.chi_tiet', ma_bn=l.ma_bn) }}">{{ l.ho_ten }}</a><div class="phu">{{ l.ly_do_kham }}</div></td>
+  <td><span class="bd bd-{{ l.trang_thai }}">{{ TRANG_THAI[l.trang_thai] }}</span></td>
+  <td>{% if l.trang_thai == 'HOAN_THANH' and not l.ma_lan_kham %}
+  <a class="btn nho" href="{{ url_for('benh_an.kham', ma_lh=l.ma_lh) }}">Ghi lần khám</a>
+  {% elif l.ma_lan_kham %}<span class="bd bd-HOAN_THANH">Đã ghi</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="4" class="trong">Không có lịch trong ngày.</td></tr>{% endfor %}</table></div></section>
+  <section class="khoi hep"><h2>Ca làm việc tuần</h2><div class="card bang"><table>
+  <tr><th>Ngày</th><th>Ca</th></tr>{% for c in d.ca %}<tr><td>{{ c.thoi_gian_bd.strftime('%d/%m') }}</td>
+  <td>{{ c.thoi_gian_bd.strftime('%H:%M') }}–{{ c.thoi_gian_kt.strftime('%H:%M') }}</td></tr>
+  {% else %}<tr><td colspan="2" class="trong">Chưa có ca.</td></tr>{% endfor %}</table></div></section>
+</div>

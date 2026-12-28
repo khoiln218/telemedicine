@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Ghi lần khám{% endblock %}
+{% block content %}
+<div class="tieu-de"><div><a href="{{ url_for('benh_an.danh_sach') }}">‹ Bệnh án</a>
+<h1>Ghi lần khám · Lịch {{ lich.ma_lh }}</h1></div>
+<a class="btn phu-btn" href="{{ url_for('benh_an.chi_tiet', ma_bn=lich.ma_bn) }}">Xem bệnh án</a></div>
+<div class="card hang"><div><span class="phu">Bệnh nhân</span><div><b>{{ lich.ho_ten }}</b> · {{ lich.ma_bn }}</div></div>
+<div>{{ lich.thoi_gian_bd.strftime('%d/%m/%Y %H:%M') }}</div><div>{{ lich.ly_do_kham }}</div>
+<span class="bd bd-HOAN_THANH">Hoàn thành</span></div>
+{% if lich.ma_lan_kham %}
+<p class="canh-bao">Lần khám đã được ghi. Xem bệnh án để tra cứu.</p>
+{% else %}
+{% if di_ung %}<div class="canh-bao"><b>Dị ứng đã ghi nhận:</b>
+{% for d in di_ung %}<span>{{ d.ten_hoat_chat }} · {{ d.ngay_ghi_nhan.strftime('%d/%m/%Y') }}{% if d.ghi_chu %} · {{ d.ghi_chu }}{% endif %}</span>{% endfor %}</div>{% endif %}
+<form method="post" class="mau">
+  <section class="card mau"><h2>1. Lần khám</h2><label>Tóm tắt <textarea name="tom_tat" required rows="4">{{ f.get('tom_tat', '') }}</textarea></label></section>
+  <section class="card mau"><h2>2. Chẩn đoán</h2>
+  <label>Chẩn đoán chính (ICD-10)<select name="ma_icd10" required><option value="">Chọn mã</option>
+  {% for i in icd %}<option value="{{ i.ma_icd10 }}" {{ 'selected' if f.get('ma_icd10') == i.ma_icd10 }}>{{ i.ma_icd10 }} · {{ i.mo_ta }}</option>{% endfor %}</select></label>
+  <label>Chẩn đoán phụ (có thể chọn nhiều)<select name="ma_icd10_phu" multiple size="5">
+  {% for i in icd %}<option value="{{ i.ma_icd10 }}" {{ 'selected' if i.ma_icd10 in f.getlist('ma_icd10_phu') }}>{{ i.ma_icd10 }} · {{ i.mo_ta }}</option>{% endfor %}</select></label></section>
+  <section class="card mau"><h2>3. Đơn thuốc</h2><p class="phu">Có thể bỏ trống nếu chưa kê đơn. Thuốc có hoạt chất dị ứng sẽ bị CSDL từ chối.</p>
+  <div id="dong-thuoc" class="mau"></div>
+  <template id="mau-thuoc"><div class="luoi dong-thuoc">
+    <label>Thuốc<select name="ma_thuoc" required><option value="">Chọn thuốc</option>
+    {% for t in thuoc %}<option value="{{ t.ma_thuoc }}" data-di-ung="{{ '1' if t.hoat_chat|select('in', di_ung_ids)|list|length else '0' }}">{{ t.ten_thuoc }} · {{ t.ham_luong }} · {{ t.dang_bao_che }}</option>{% endfor %}</select></label>
+    <label>Số lượng<input name="so_luong" type="number" min="1" required></label>
+    <label>Liều dùng<input name="lieu_dung" required></label>
+    <button type="button" class="phu-btn xoa-dong">Bỏ dòng</button>
+    <span class="loi-di-ung phu" hidden>Thuốc chứa hoạt chất đã ghi nhận dị ứng.</span>
+  </div></template>
+  <div><button type="button" class="phu-btn" id="them-thuoc">+ Thêm thuốc</button></div></section>
+  <div class="nut"><button>Lưu lần khám</button><a class="btn phu-btn" href="{{ url_for('benh_an.danh_sach') }}">Hủy bỏ</a></div>
+  <p class="ghi-chu">Lưu lần khám, chẩn đoán và đơn trong cùng giao dịch. Sau khi lưu, nội dung không thể sửa trực tiếp.</p>
+</form>
+{% include "_dong_thuoc_script.html" %}
+{% endif %}
+{% endblock %}

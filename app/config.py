@@ -24,9 +24,9 @@ MENU = {
     "LE_TAN": [("Lịch hẹn", "lich_hen.danh_sach"), ("Đặt lịch", "lich_hen.dat"),
                ("Bệnh nhân", "benh_nhan.danh_sach"), ("Bác sĩ", "bac_si.danh_sach")],
     "BAC_SI": [("Lịch hẹn", "lich_hen.danh_sach"), ("Bệnh nhân", "benh_nhan.danh_sach"),
-               ("Bác sĩ", "bac_si.danh_sach")],
+               ("Bệnh án", "benh_an.danh_sach"), ("Bác sĩ", "bac_si.danh_sach")],
     "QUAN_TRI_NHAN_SU": [("Bác sĩ & lịch làm việc", "bac_si.danh_sach")],
     "QUAN_TRI_TAI_KHOAN": [("Tài khoản", "tai_khoan.danh_sach")],
     "QUAN_TRI_DANH_MUC": [],
-    "BENH_NHAN": [("Lịch hẹn & hồ sơ của tôi", "lich_hen.danh_sach")],
+    "BENH_NHAN": [("Lịch hẹn", "lich_hen.danh_sach"), ("Hồ sơ của tôi", "benh_an.cua_toi")],
 }

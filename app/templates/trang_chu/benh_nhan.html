@@ -1,6 +1,11 @@
 {# Dashboard bệnh nhân (phần lịch hẹn, mảng B) – thiết kế docs/8_giao-dien/trang-chu/benh-nhan.html; dữ liệu trang_chu.benh_nhan.
    Đơn thuốc gần nhất, dị ứng (v_ho_so_cua_toi, v_di_ung_cua_toi) do mảng C bổ sung ở T50. #}
 <h1>Xin chào, {{ user.ten_dang_nhap }}</h1>
+<div class="khoi-dau">
+  <span>{% if d.di_ung %}<b>Dị ứng đã ghi nhận:</b> {% for a in d.di_ung %}{{ a.ten_hoat_chat }}{{ ', ' if not loop.last }}{% endfor %}
+  {% else %}Chưa ghi nhận dị ứng.{% endif %}</span>
+  <a href="{{ url_for('benh_an.cua_toi') }}">Hồ sơ của tôi{% if d.don %} · đơn gần nhất {{ d.don.thoi_diem_ke.strftime('%d/%m/%Y') }}{% endif %} ›</a>
+</div>
 
 {% set r = d.sap_toi[0] if d.sap_toi else none %}
 {% if r %}

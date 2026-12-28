@@ -1,0 +1,25 @@
+<script>
+(() => {
+  const ds = document.getElementById('dong-thuoc');
+  const mau = document.getElementById('mau-thuoc');
+  function them(ma = '', so = '', lieu = '') {
+    const dong = mau.content.firstElementChild.cloneNode(true);
+    const chon = dong.querySelector('select');
+    chon.value = ma;
+    dong.querySelector('[name=so_luong]').value = so;
+    dong.querySelector('[name=lieu_dung]').value = lieu;
+    const canhBao = () => {
+      dong.querySelector('.loi-di-ung').hidden = chon.selectedOptions[0]?.dataset.diUng !== '1';
+    };
+    chon.addEventListener('change', canhBao);
+    canhBao();
+    dong.querySelector('.xoa-dong').addEventListener('click', () => dong.remove());
+    ds.append(dong);
+  }
+  document.getElementById('them-thuoc').addEventListener('click', () => them());
+  const ma = {{ f.getlist('ma_thuoc')|tojson }};
+  const so = {{ f.getlist('so_luong')|tojson }};
+  const lieu = {{ f.getlist('lieu_dung')|tojson }};
+  ma.forEach((t, i) => them(t, so[i] || '', lieu[i] || ''));
+})();
+</script>
