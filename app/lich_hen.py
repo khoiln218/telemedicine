@@ -112,8 +112,31 @@ def danh_sach():
                 {"d": ngay, "nv": user["ma_nv"], "bs": loc_bs}).fetchall()
             if user["vai_tro"] == "LE_TAN":
                 bac_si = _bac_si(conn)
+        _gan_link_benh_an(conn, user, rows)
     return render_template("lich_hen_ds.html", rows=rows, ngay=ngay, thu=THU[ngay.weekday()], cua_toi=cua_toi,
                            loc_bs=loc_bs, bac_si=bac_si, sap_toi=sap_toi, TRANG_THAI=TRANG_THAI)
+
+
+def _gan_link_benh_an(conn, user, rows):
+    """Bấm vào lịch hẹn thì mở bệnh án. Lễ tân không được xem bệnh án (BR-C06) nên không gắn link."""
+    if user["vai_tro"] == "BENH_NHAN":
+        lan = {r["ma_lh"]: r["ma_lan_kham"]
+               for r in conn.execute("SELECT DISTINCT ma_lh, ma_lan_kham FROM v_ho_so_cua_toi").fetchall()}
+        for r in rows:
+            if r["ma_lh"] in lan:
+                r["url"] = url_for("benh_an.cua_toi", _anchor=f"lk-{lan[r['ma_lh']]}")
+    elif user["vai_tro"] == "BAC_SI":
+        lan = {r["ma_lh"]: (r["ma_lan_kham"], r["ma_bac_si"]) for r in conn.execute(
+            "SELECT l.ma_lh, l.ma_bac_si, k.ma_lan_kham FROM lich_hen l LEFT JOIN lan_kham k USING (ma_lh)"
+            " WHERE l.ma_lh = ANY(%s)", ([r["ma_lh"] for r in rows],)).fetchall()}
+        for r in rows:
+            ma_lan_kham, ma_bac_si = lan[r["ma_lh"]]
+            # Lịch đã xác nhận hoặc hoàn thành của mình mà chưa ghi lần khám: mở thẳng form ghi (BR-C02)
+            if r["trang_thai"] in ("DA_XAC_NHAN", "HOAN_THANH") and not ma_lan_kham and ma_bac_si == user["ma_nv"]:
+                r["url"] = url_for("benh_an.kham", ma_lh=r["ma_lh"])
+            else:
+                r["url"] = url_for("benh_an.chi_tiet", ma_bn=r["ma_bn"],
+                                   _anchor=f"lk-{ma_lan_kham}" if ma_lan_kham else None)
 
 
 def _bac_si(conn, phong=False):

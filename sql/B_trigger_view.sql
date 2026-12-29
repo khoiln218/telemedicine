@@ -105,6 +105,12 @@ BEGIN
             USING ERRCODE = 'check_violation';
     END IF;
 
+    -- BR-B08: lễ tân không tự hoàn thành lịch; bác sĩ hoàn thành qua hàm hoan_thanh_lich_hen
+    IF NEW.trang_thai = 'HOAN_THANH' AND current_user = 'r_le_tan' THEN
+        RAISE EXCEPTION 'BR-B08: chỉ bác sĩ của lịch hẹn được chuyển lịch sang hoàn thành'
+            USING ERRCODE = 'insufficient_privilege';
+    END IF;
+
     IF NEW.trang_thai <> OLD.trang_thai AND (OLD.trang_thai, NEW.trang_thai) NOT IN (
         ('DA_DAT', 'DA_XAC_NHAN'), ('DA_DAT', 'HUY'),
         ('DA_XAC_NHAN', 'HOAN_THANH'), ('DA_XAC_NHAN', 'HUY'), ('DA_XAC_NHAN', 'VANG_MAT')
@@ -248,6 +254,21 @@ BEGIN
     END IF;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+-- BR-B08: bác sĩ không có quyền UPDATE lich_hen, chỉ hoàn thành lịch đã xác nhận của chính mình (app.ma_nv).
+CREATE OR REPLACE FUNCTION hoan_thanh_lich_hen(p_ma_lh INTEGER)
+RETURNS VOID AS $$
+BEGIN
+    UPDATE lich_hen SET trang_thai = 'HOAN_THANH'
+     WHERE ma_lh = p_ma_lh AND trang_thai = 'DA_XAC_NHAN'
+       AND ma_bac_si = NULLIF(current_setting('app.ma_nv', TRUE), '')::INTEGER;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'BR-B08: bác sĩ chỉ hoàn thành lịch đã xác nhận của chính mình'
+            USING ERRCODE = 'check_violation';
+    END IF;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+REVOKE EXECUTE ON FUNCTION hoan_thanh_lich_hen(INTEGER) FROM PUBLIC;
 
 -- Hàm mặc định cho PUBLIC quyền EXECUTE; thu hồi để chỉ role được cấp trong rbac.sql mới gọi được.
 REVOKE EXECUTE ON FUNCTION tao_tai_khoan_benh_nhan(VARCHAR, VARCHAR, INTEGER),

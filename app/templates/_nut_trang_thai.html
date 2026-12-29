@@ -1,0 +1,10 @@
+{# Nút chuyển trạng thái của lịch r theo sơ đồ BR-B05; trạng thái cuối thì hỏi lại trước khi gửi #}
+{% set buoc = [('DA_XAC_NHAN', 'Xác nhận'), ('HUY', 'Hủy')] if r.trang_thai == 'DA_DAT'
+         else [('VANG_MAT', 'Vắng mặt'), ('HUY', 'Hủy')] %}
+{% for ma, nhan in buoc %}
+<form method="post" action="{{ url_for('lich_hen.doi_trang_thai', ma_lh=r.ma_lh) }}"
+      {% if ma != 'DA_XAC_NHAN' %}onsubmit="return confirm('Chuyển lịch {{ r.ma_lh }} sang {{ nhan }}? Không đổi lại được.')"{% endif %}>
+  <input type="hidden" name="trang_thai" value="{{ ma }}">
+  <button class="{{ 'nguy' if ma in ('HUY', 'VANG_MAT') else 'phu-btn' }} nho">{{ nhan }}</button>
+</form>
+{% endfor %}

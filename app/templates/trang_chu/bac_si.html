@@ -12,8 +12,8 @@
   {% for l in d.lich %}<tr><td>{{ l.thoi_gian_bd.strftime('%H:%M') }}</td>
   <td><a href="{{ url_for('benh_an.chi_tiet', ma_bn=l.ma_bn) }}">{{ l.ho_ten }}</a><div class="phu">{{ l.ly_do_kham }}</div></td>
   <td><span class="bd bd-{{ l.trang_thai }}">{{ TRANG_THAI[l.trang_thai] }}</span></td>
-  <td>{% if l.trang_thai == 'HOAN_THANH' and not l.ma_lan_kham %}
-  <a class="btn nho" href="{{ url_for('benh_an.kham', ma_lh=l.ma_lh) }}">Ghi lần khám</a>
+  <td>{% if l.trang_thai in ('DA_XAC_NHAN', 'HOAN_THANH') and not l.ma_lan_kham %}
+  <a class="btn nho" href="{{ url_for('benh_an.kham', ma_lh=l.ma_lh) }}">{{ 'Khám' if l.trang_thai == 'DA_XAC_NHAN' else 'Ghi lần khám' }}</a>
   {% elif l.ma_lan_kham %}<span class="bd bd-HOAN_THANH">Đã ghi</span>{% endif %}</td></tr>
   {% else %}<tr><td colspan="4" class="trong">Không có lịch trong ngày.</td></tr>{% endfor %}</table></div></section>
   <section class="khoi hep"><h2>Ca làm việc tuần</h2><div class="card bang"><table>

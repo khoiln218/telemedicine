@@ -18,7 +18,7 @@
   </aside>
   <section class="rong mau"><h2>Lịch sử khám</h2>
     {% for k in lan %}
-    <article class="card mau">
+    <article class="card mau" id="lk-{{ k.ma_lan_kham }}">
       <div class="tieu-de"><b>{{ k.thoi_diem_kham.strftime('%d/%m/%Y %H:%M') }} · Lịch {{ k.ma_lh }} · {{ k.ten_bac_si }}</b>
       {% if user.ma_nv == k.ma_bac_si %}<a class="btn phu-btn nho" href="{{ url_for('benh_an.ke_don', ma_lan_kham=k.ma_lan_kham) }}">Lập đơn mới</a>{% endif %}</div>
       <p>{{ k.tom_tat }}</p>

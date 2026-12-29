@@ -41,7 +41,14 @@ def le_tan(conn, ngay):
         " FROM lich_hen l JOIN benh_nhan bn USING (ma_bn) JOIN nhan_vien nv ON nv.ma_nv = l.ma_bac_si"
         " WHERE l.thoi_gian_bd::date = %(d)s AND l.thoi_gian_bd >= %(bg)s AND l.trang_thai IN ('DA_DAT', 'DA_XAC_NHAN')"
         " ORDER BY l.thoi_gian_bd, l.trang_thai, l.ma_lh LIMIT 5", {"d": ngay, "bg": bay_gio}).fetchall()
-    return {"so": so, "tong_o": tong_o, "con_trong": con_trong, "sap_toi": sap_toi,
+    # Đã xác nhận, hết giờ hẹn mà bác sĩ chưa lưu lần khám: lễ tân xử lý vắng mặt
+    qua_gio = conn.execute(
+        "SELECT l.ma_lh, l.thoi_gian_bd, l.thoi_gian_kt, l.trang_thai, bn.ma_bn, bn.ho_ten AS ten_bn, bn.sdt,"
+        "       nv.ho_ten AS ten_bac_si"
+        " FROM lich_hen l JOIN benh_nhan bn USING (ma_bn) JOIN nhan_vien nv ON nv.ma_nv = l.ma_bac_si"
+        " WHERE l.thoi_gian_bd::date = %(d)s AND l.thoi_gian_kt < %(bg)s AND l.trang_thai = 'DA_XAC_NHAN'"
+        " ORDER BY l.thoi_gian_bd, l.ma_lh", {"d": ngay, "bg": bay_gio}).fetchall()
+    return {"qua_gio": qua_gio, "so": so, "tong_o": tong_o, "con_trong": con_trong, "sap_toi": sap_toi,
             "bay_gio": bay_gio, "hom_nay": ngay == date.today()}
 
 

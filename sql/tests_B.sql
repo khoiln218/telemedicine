@@ -317,6 +317,16 @@ CALL pg_temp.kt('TB65', 'BR-B10', 'Bệnh nhân sửa thẳng mật khẩu tài 
 CALL pg_temp.kt('TB66', 'BR-B10', 'Đổi mật khẩu khi chưa xác định người đăng nhập',
     $q$SET LOCAL ROLE r_benh_nhan; SELECT doi_mat_khau('z')$q$, 'BR-B10');
 
+-- ---------- BR-B08: hoàn thành lịch hẹn ----------
+CALL pg_temp.kt('TB67', 'BR-B08', 'Lễ tân chuyển lịch sang hoàn thành',
+    $q$SET LOCAL ROLE r_le_tan; UPDATE lich_hen SET trang_thai = 'HOAN_THANH' WHERE ma_lh = 9101$q$, 'BR-B08');
+CALL pg_temp.kt('TB68', 'BR-B08', 'Bác sĩ hoàn thành lịch không phải của mình',
+    $q$SET LOCAL app.ma_nv = '-1'; SET LOCAL ROLE r_bac_si; SELECT hoan_thanh_lich_hen(9101)$q$, 'BR-B08');
+CALL pg_temp.kt('TB69', 'BR-B08', 'Bác sĩ hoàn thành lịch đã xác nhận của mình – hợp lệ',
+    $q$UPDATE lich_hen SET trang_thai = 'DA_XAC_NHAN' WHERE ma_lh = 9101 AND trang_thai = 'DA_DAT';
+       SELECT set_config('app.ma_nv', (SELECT ma_bac_si::text FROM lich_hen WHERE ma_lh = 9101), true);
+       SET LOCAL ROLE r_bac_si; SELECT hoan_thanh_lich_hen(9101)$q$, 'OK');
+
 -- ---------- Kết quả ----------
 SELECT ma, quy_tac, mo_ta, ky_vong,
        CASE WHEN dat THEN 'ĐẠT' ELSE 'KHÔNG ĐẠT' END AS ket_qua,

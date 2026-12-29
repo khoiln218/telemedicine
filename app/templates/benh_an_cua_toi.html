@@ -6,7 +6,7 @@
 {% for d in di_ung %}<div class="canh-bao">{{ d.ten_hoat_chat }} · {{ d.ngay_ghi_nhan.strftime('%d/%m/%Y') }} · {{ d.ghi_chu or '' }}</div>
 {% else %}<p class="phu">Chưa ghi nhận dị ứng.</p>{% endfor %}</section>
 {% for k in rows|groupby('ma_lan_kham')|reverse %}
-<article class="card mau"><h2>Lần khám {{ k.grouper }}</h2>
+<article class="card mau" id="lk-{{ k.grouper }}"><h2>Lần khám {{ k.grouper }}</h2>
 <p>{{ k.list[0].thoi_diem_kham.strftime('%d/%m/%Y %H:%M') }} · {{ k.list[0].tom_tat }}</p>
 <div class="hang">{% for c in k.list|unique(attribute='ma_chan_doan') if c.ma_chan_doan %}
 <span class="bd bd-DA_XAC_NHAN">{{ c.ma_icd10 }} · {{ c.mo_ta_chan_doan }}</span>{% endfor %}</div>

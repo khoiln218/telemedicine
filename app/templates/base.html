@@ -28,5 +28,12 @@
     {% endfor %}
     {% block content %}{% endblock %}
   </main>
+  <script>
+    // Bấm vào dòng có data-href thì mở trang đó; link, nút, ô nhập trong dòng giữ hành vi riêng
+    document.addEventListener("click", e => {
+      const dong = e.target.closest("tr[data-href]");
+      if (dong && !e.target.closest("a, button, input, select, label, form")) location.href = dong.dataset.href;
+    });
+  </script>
 </body>
 </html>

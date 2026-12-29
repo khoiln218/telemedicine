@@ -26,6 +26,26 @@
     <span class="them">lịch hẹn chưa đến giờ</span></div>
 </div>
 
+{% if d.qua_gio %}
+<section class="khoi">
+  <div class="khoi-dau"><h2>Quá giờ, chưa khám</h2><span class="phu">{{ d.qua_gio|length }} lịch đã xác nhận</span></div>
+  <div class="card bang">
+    <table style="min-width: 640px">
+      <tr><th>Giờ</th><th>Bệnh nhân</th><th>Bác sĩ</th><th></th></tr>
+      {% for r in d.qua_gio %}
+      <tr>
+        <td><b>{{ r.thoi_gian_bd.strftime('%H:%M') }}</b>–{{ r.thoi_gian_kt.strftime('%H:%M') }}</td>
+        <td><a href="{{ url_for('benh_nhan.chi_tiet', ma_bn=r.ma_bn) }}">{{ r.ten_bn }}</a><div class="phu">{{ r.sdt }}</div></td>
+        <td>{{ r.ten_bac_si }}</td>
+        <td><div class="hang" style="gap: 6px">{% include "_nut_trang_thai.html" %}</div></td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  <p class="ghi-chu">Bệnh nhân không đến thì chọn Vắng mặt. Đã khám thì bác sĩ lưu lần khám, lịch tự chuyển Hoàn thành.</p>
+</section>
+{% endif %}
+
 <div class="hai-cot">
   <section class="khoi rong">
     <div class="khoi-dau"><h2>Sắp tới</h2><a href="{{ url_for('lich_hen.danh_sach', ngay=ngay.isoformat()) }}">Xem cả ngày ›</a></div>
@@ -40,15 +60,12 @@
           <td>{{ r.ten_bac_si }}</td>
           <td>{% if r.hinh_thuc == 'TU_XA' %}<span class="bd bd-TU_XA">Từ xa</span>{% else %}Trực tiếp{% endif %}<div class="phu">{{ r.noi_kham or '' }}</div></td>
           <td><span class="bd bd-{{ r.trang_thai }}">{{ 'Đã đặt' if r.trang_thai == 'DA_DAT' else 'Đã xác nhận' }}</span></td>
-          <td>{% if r.trang_thai == 'DA_DAT' %}
-            <form method="post" action="{{ url_for('lich_hen.doi_trang_thai', ma_lh=r.ma_lh) }}">
-              <input type="hidden" name="trang_thai" value="DA_XAC_NHAN"><button class="phu-btn nho">Xác nhận</button>
-            </form>{% endif %}</td>
+          <td><div class="hang" style="gap: 6px">{% include "_nut_trang_thai.html" %}</div></td>
         </tr>
         {% endfor %}
       </table>
     </div>
-    <p class="ghi-chu">Năm lịch gần nhất chưa đến giờ; Xác nhận chuyển Đã đặt sang Đã xác nhận (BR-B05).</p>
+    <p class="ghi-chu">Năm lịch gần nhất chưa đến giờ. Bác sĩ khám xong thì lịch mới chuyển Hoàn thành (BR-B08).</p>
     {% else %}
     <div class="trong-rong">Không còn lịch hẹn nào chưa đến giờ trong ngày.</div>
     {% endif %}

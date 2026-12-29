@@ -8,6 +8,9 @@ import db
 bp = Blueprint("benh_an", __name__, url_prefix="/benh-an")
 
 
+KHAM_DUOC = ("DA_XAC_NHAN", "HOAN_THANH")
+
+
 def _lich_cua_bac_si(conn, ma_lh, user):
     return conn.execute(
         "SELECT l.*, bn.ho_ten, bn.ngay_sinh, k.ma_lan_kham"
@@ -108,7 +111,7 @@ def kham(ma_lh):
         lich = _lich_cua_bac_si(conn, ma_lh, user)
         if lich is None:
             abort(404)
-        if lich["trang_thai"] != "HOAN_THANH":
+        if lich["trang_thai"] not in KHAM_DUOC:
             abort(403)
         di_ung = _di_ung(conn, lich["ma_bn"])
         icd = conn.execute("SELECT * FROM ma_icd10 ORDER BY ma_icd10").fetchall()
@@ -127,8 +130,11 @@ def kham(ma_lh):
             with db.phien_lam_viec(user) as conn:
                 # Kiểm tra lại trong giao dịch; trigger vẫn là nơi kiểm soát cuối cùng.
                 hien_tai = _lich_cua_bac_si(conn, ma_lh, user)
-                if not hien_tai or hien_tai["trang_thai"] != "HOAN_THANH":
+                if not hien_tai or hien_tai["trang_thai"] not in KHAM_DUOC:
                     abort(403)
+                # Bác sĩ lưu lần khám thì lịch chuyển hoàn thành, trong cùng giao dịch (BR-B08, BR-C02)
+                if hien_tai["trang_thai"] == "DA_XAC_NHAN":
+                    conn.execute("SELECT hoan_thanh_lich_hen(%s)", (ma_lh,))
                 k = conn.execute(
                     "INSERT INTO lan_kham (ma_lh, thoi_diem_kham, tom_tat, created_by)"
                     " VALUES (%s, LOCALTIMESTAMP, %s, %s) RETURNING ma_lan_kham",

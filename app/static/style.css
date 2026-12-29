@@ -50,6 +50,8 @@ th { text-align: left; font-weight: 600; color: var(--phu); font-size: 12px; tex
 td { padding: 8px 12px; border-bottom: 1px solid var(--ke); vertical-align: middle; }
 tr:last-child td { border-bottom: 0; }
 td.trong { color: var(--phu); padding: 20px 12px; }
+tr[data-href] { cursor: pointer; }
+tr[data-href]:hover td { background: var(--nhat); }
 .hai-cot { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
 .hai-cot > .rong { flex: 999 1 560px; min-width: 0; }
 .hai-cot > .hep { flex: 1 1 300px; }

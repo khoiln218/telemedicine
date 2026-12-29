@@ -6,7 +6,8 @@
 <a class="btn phu-btn" href="{{ url_for('benh_an.chi_tiet', ma_bn=lich.ma_bn) }}">Xem bệnh án</a></div>
 <div class="card hang"><div><span class="phu">Bệnh nhân</span><div><b>{{ lich.ho_ten }}</b> · {{ lich.ma_bn }}</div></div>
 <div>{{ lich.thoi_gian_bd.strftime('%d/%m/%Y %H:%M') }}</div><div>{{ lich.ly_do_kham }}</div>
-<span class="bd bd-HOAN_THANH">Hoàn thành</span></div>
+<span class="bd bd-{{ lich.trang_thai }}">{{ 'Đã xác nhận' if lich.trang_thai == 'DA_XAC_NHAN' else 'Hoàn thành' }}</span></div>
+{% if lich.trang_thai == 'DA_XAC_NHAN' %}<p class="ghi-chu">Lưu lần khám sẽ chuyển lịch sang Hoàn thành, không đổi lại được.</p>{% endif %}
 {% if lich.ma_lan_kham %}
 <p class="canh-bao">Lần khám đã được ghi. Xem bệnh án để tra cứu.</p>
 {% else %}
