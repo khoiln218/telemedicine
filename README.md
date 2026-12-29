@@ -2,11 +2,11 @@
 
 Đề tài #5: Cổng thông tin phòng khám & y tế từ xa. HK1 2026-2027, tổ 06, GV Lê Hà Thanh.
 
-| Thành viên | Mảng nghiệp vụ |
-|---|---|
-| Lê Ngọc Khôi (trưởng nhóm) | B. Bệnh nhân & Lịch hẹn |
-| Đặng Hữu Khoa | A. Nhân viên y tế & Lịch làm việc |
-| Nguyễn Đăng Khoa | C. Hồ sơ bệnh án & Đơn thuốc |
+| Thành viên                     | Mảng nghiệp vụ                       |
+| -------------------------------- | --------------------------------------- |
+| Lê Ngọc Khôi (trưởng nhóm) | B. Bệnh nhân & Lịch hẹn             |
+| Đặng Hữu Khoa                 | A. Nhân viên y tế & Lịch làm việc |
+| Nguyễn Đăng Khoa              | C. Hồ sơ bệnh án & Đơn thuốc     |
 
 Kế hoạch, phân công và báo cáo tuần: [docs/KeHoach_G5_Telemedicine.xlsx](docs/KeHoach_G5_Telemedicine.xlsx).
 
@@ -28,16 +28,17 @@ app/             Ứng dụng Flask (GĐ4, tuần 11)
 
 Tên file trong `sql/` theo kế hoạch:
 
-| File | Nội dung | Việc |
-|---|---|---|
-| `A_schema.sql`, `B_schema.sql`, `C_schema.sql` | DDL từng mảng | T32–T34 |
-| `schema.sql` | DDL tích hợp ba mảng (A → B → C) | T35 |
-| `A_trigger_view.sql`, `B_…`, `C_…` | Trigger + view từng mảng | T36–T38 |
-| `A_seed.sql`, `B_seed.sql`, `C_seed.sql`, `seed.sql` | Dữ liệu mẫu từng mảng; `seed.sql` gọi cả ba | T39 |
-| `queries_A.sql`, `queries_B.sql`, `queries_C.sql` | 4 truy vấn mỗi mảng | T40–T42 |
-| `tests_A.sql`, `tests_B.sql`, `tests_C.sql`, `tests.sql` | Test ràng buộc từng mảng; `tests.sql` gọi cả ba | T43 |
-| `rbac.sql` | Role, GRANT/REVOKE | T45 |
-| `performance.sql` | EXPLAIN ANALYZE trước/sau chỉ mục (báo cáo 4.2.3) | T44 |
+| File                                                             | Nội dung                                               | Việc    |
+| ---------------------------------------------------------------- | ------------------------------------------------------- | -------- |
+| `A_schema.sql`, `B_schema.sql`, `C_schema.sql`             | DDL từng mảng                                         | T32–T34 |
+| `schema.sql`                                                   | DDL tích hợp ba mảng (A → B → C)                   | T35      |
+| `reset.sql` | Xóa, tạo lại CSDL và nạp toàn bộ (dữ liệu demo mới) | — |
+| `A_trigger_view.sql`, `B_…`, `C_…`                       | Trigger + view từng mảng                              | T36–T38 |
+| `A_seed.sql`, `B_seed.sql`, `C_seed.sql`, `seed.sql`     | Dữ liệu mẫu từng mảng; `seed.sql` gọi cả ba    | T39      |
+| `queries_A.sql`, `queries_B.sql`, `queries_C.sql`          | 4 truy vấn mỗi mảng                                  | T40–T42 |
+| `tests_A.sql`, `tests_B.sql`, `tests_C.sql`, `tests.sql` | Test ràng buộc từng mảng; `tests.sql` gọi cả ba | T43      |
+| `rbac.sql`                                                     | Role, GRANT/REVOKE                                      | T45      |
+| `performance.sql`                                              | EXPLAIN ANALYZE trước/sau chỉ mục (báo cáo 4.2.3) | T44      |
 
 ## Cài đặt
 
@@ -53,11 +54,13 @@ cd telemedicine
 Cả nhóm dùng **PostgreSQL 16** để script chạy giống nhau trên mọi máy.
 
 **Windows**
+
 1. Tải bộ cài EDB tại https://www.postgresql.org/download/windows/ và chọn bản 16.x.
 2. Khi cài: đặt mật khẩu cho user `postgres` và giữ cổng `5432`. Có thể bỏ chọn Stack Builder.
 3. Thêm `C:\Program Files\PostgreSQL\16\bin` vào biến môi trường `PATH`, rồi mở terminal mới.
 
 **macOS (Homebrew)**
+
 ```bash
 brew install postgresql@16
 brew services start postgresql@16
@@ -67,6 +70,7 @@ echo 'export PATH="/opt/homebrew/opt/postgresql@16/bin:$PATH"' >> ~/.zshrc   # p
 Nếu máy đã có PostgreSQL bản khác chạy ở cổng 5432, sửa `port = 5433` trong `/opt/homebrew/var/postgresql@16/postgresql.conf`, chạy `brew services restart postgresql@16`, rồi thêm `-p 5433` vào các lệnh bên dưới.
 
 **Kiểm tra và tạo CSDL** (Windows thêm `-U postgres`):
+
 ```bash
 psql --version                      # phải là 16.x
 psql -d postgres -c "CREATE DATABASE telemedicine ENCODING 'UTF8' TEMPLATE template0;"
@@ -93,34 +97,71 @@ cd app
 python3 -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env                                   # sửa DATABASE_URL (user, cổng) cho khớp máy
-flask --app app run --debug                            # http://127.0.0.1:5000, đăng nhập bs01 / Telemed@2026
+flask --app app run --debug --port 5001                # http://127.0.0.1:5001, đăng nhập bs01 / Telemed@2026
 ```
+
+Tạo `SECRET_KEY` (khóa ký phiên đăng nhập) rồi dán vào dòng `SECRET_KEY=` trong `.env`:
+
+```bash
+python3 -c "import secrets; print(secrets.token_hex(32))"     # Windows: thay python3 bằng python
+```
+
+Mỗi máy dùng một khóa riêng, không commit `.env`. Đổi khóa thì khởi động lại ứng dụng và đăng nhập lại.
 
 `DATABASE_URL` là tài khoản chủ sở hữu CSDL: dùng để kiểm tra mật khẩu, sau đó mỗi yêu cầu chạy `SET LOCAL ROLE`
 theo vai trò đăng nhập nên quyền ở `rbac.sql` có hiệu lực trong ứng dụng.
 
+**Chạy lại những lần sau** (đã cài và nạp CSDL):
+
+```bash
+brew services start postgresql@16      # Windows: service PostgreSQL tự chạy sau khi cài
+cd app && source .venv/bin/activate    # Windows: cd app rồi .venv\Scripts\activate
+flask --app app run --debug --port 5001
+```
+
+**Dừng** (nhấn `Ctrl+C` ở terminal đang chạy ứng dụng, hoặc dùng lệnh):
+
+```bash
+kill $(lsof -ti tcp:5001 -sTCP:LISTEN)   # dừng ứng dụng (macOS/Linux; Windows dùng Ctrl+C)
+brew services stop postgresql@16         # dừng PostgreSQL
+```
+
+**Tài khoản demo** (tạo bởi `seed.sql`), mật khẩu chung `Telemed@2026`:
+
+| Vai trò | Tài khoản |
+|---|---|
+| Bác sĩ đa khoa | `bs01` |
+| Bác sĩ chuyên khoa | `bs10` |
+| Lễ tân | `lt21` … `lt24` |
+| Quản trị nhân sự | `qt25` |
+| Quản trị tài khoản | `qt26` |
+| Quản trị danh mục | `qt27` |
+| Bệnh nhân | `bn0001`, `bn0002`, … |
+
 Màn hình mảng B (T49), lỗi vi phạm quy tắc hiện kèm mã BR:
 
-| Vai trò | Màn hình |
-|---|---|
-| Lễ tân (`lt21`) | Bệnh nhân: tìm, thêm, sửa, tạo tài khoản, đặt lại mật khẩu; lịch hẹn: đặt, sửa, đổi trạng thái |
-| Bác sĩ (`bs01` đa khoa, `bs10` chuyên khoa) | Xem bệnh nhân, lịch hẹn (mặc định của mình); bác sĩ đa khoa lập giấy chuyển |
-| Bệnh nhân (`bn0001`) | Lịch hẹn của mình |
-| Quản trị tài khoản (`qt26`) | Cấp tài khoản nhân viên, khóa, mở khóa |
-| Mọi vai trò | Đổi mật khẩu |
+| Vai trò                                            | Màn hình                                                                                                           |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Lễ tân (`lt21`)                                 | Bệnh nhân: tìm, thêm, sửa, tạo tài khoản, đặt lại mật khẩu; lịch hẹn: đặt, sửa, đổi trạng thái |
+| Bác sĩ (`bs01` đa khoa, `bs10` chuyên khoa) | Xem bệnh nhân, lịch hẹn (mặc định của mình); bác sĩ đa khoa lập giấy chuyển                           |
+| Bệnh nhân (`bn0001`)                            | Lịch hẹn của mình                                                                                                |
+| Quản trị tài khoản (`qt26`)                   | Cấp tài khoản nhân viên, khóa, mở khóa                                                                       |
+| Mọi vai trò                                       | Đổi mật khẩu                                                                                                     |
 
 ## Chạy script SQL
 
-Chạy lại từ đầu trên CSDL sạch (khi đã có file):
+**Tạo dữ liệu demo mới** (dừng ứng dụng trước; **xóa toàn bộ** dữ liệu trong CSDL `telemedicine`):
 
 ```bash
-dropdb --if-exists telemedicine && createdb -E UTF8 -T template0 telemedicine
-psql -d telemedicine -v ON_ERROR_STOP=1 -f sql/schema.sql
-psql -d telemedicine -v ON_ERROR_STOP=1 -f sql/A_trigger_view.sql
-psql -d telemedicine -v ON_ERROR_STOP=1 -f sql/B_trigger_view.sql
-psql -d telemedicine -v ON_ERROR_STOP=1 -f sql/C_trigger_view.sql
-psql -d telemedicine -v ON_ERROR_STOP=1 -f sql/seed.sql
-psql -d telemedicine -v ON_ERROR_STOP=1 -f sql/rbac.sql
+psql -d postgres -f sql/reset.sql                     # Windows thêm -U postgres
+psql -d postgres -v so_ngay=365 -f sql/reset.sql      # 1 năm dữ liệu thay vì 91 ngày
+```
+
+Muốn giữ CSDL hiện tại thì thêm `-v db=ten_csdl_khac`. Ngày trong dữ liệu tính theo ngày chạy.
+
+`reset.sql` chạy lần lượt `schema.sql` → `A_`, `B_`, `C_trigger_view.sql` → `seed.sql` → `rbac.sql`. Sau đó chạy test:
+
+```bash
 psql -d telemedicine -f sql/tests.sql      # in kết quả từng ca, mỗi mảng một dòng tổng; ROLLBACK cuối
 ```
 
