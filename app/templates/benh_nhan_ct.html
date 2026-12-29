@@ -13,6 +13,8 @@
     <a class="btn phu-btn" href="{{ url_for('benh_nhan.sua', ma_bn=bn.ma_bn) }}">Sửa thông tin</a>
     <a class="btn" href="{{ url_for('lich_hen.dat', sdt=bn.sdt) }}">Đặt lịch hẹn</a>
   </div>
+  {% elif user.vai_tro == 'BAC_SI' %}
+  <a class="btn" href="{{ url_for('benh_an.chi_tiet', ma_bn=bn.ma_bn) }}">Xem bệnh án</a>
   {% endif %}
 </div>
 

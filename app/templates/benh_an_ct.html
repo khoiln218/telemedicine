@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Bệnh án · {{ bn.ho_ten }}{% endblock %}
+{% block content %}
+<div class="tieu-de"><div><a href="{{ url_for('benh_an.danh_sach') }}">‹ Bệnh án</a>
+<h1>{{ bn.ho_ten }} <small>mã {{ bn.ma_bn }}</small></h1>
+<p>Sinh {{ bn.ngay_sinh.strftime('%d/%m/%Y') }} · {{ 'Nam' if bn.gioi_tinh == 'NAM' else 'Nữ' }}</p></div></div>
+<div class="hai-cot">
+  <aside class="card hep mau">
+    <h2>Dị ứng</h2>
+    {% for d in di_ung %}<div class="canh-bao"><b>{{ d.ten_hoat_chat }}</b> · {{ d.ngay_ghi_nhan.strftime('%d/%m/%Y') }}
+    {% if d.ghi_chu %}<div>{{ d.ghi_chu }}</div>{% endif %}</div>
+    {% else %}<p class="phu">Chưa ghi nhận dị ứng.</p>{% endfor %}
+    <form method="post" action="{{ url_for('benh_an.them_di_ung', ma_bn=bn.ma_bn) }}" class="mau">
+      <label>Hoạt chất<select name="ma_hoat_chat" required><option value="">Chọn hoạt chất</option>
+      {% for h in hoat_chat %}<option value="{{ h.ma_hoat_chat }}">{{ h.ten_hoat_chat }}</option>{% endfor %}</select></label>
+      <label>Ghi chú<input name="ghi_chu"></label><button class="phu-btn">Ghi nhận dị ứng</button>
+    </form>
+  </aside>
+  <section class="rong mau"><h2>Lịch sử khám</h2>
+    {% for k in lan %}
+    <article class="card mau">
+      <div class="tieu-de"><b>{{ k.thoi_diem_kham.strftime('%d/%m/%Y %H:%M') }} · Lịch {{ k.ma_lh }} · {{ k.ten_bac_si }}</b>
+      {% if user.ma_nv == k.ma_bac_si %}<a class="btn phu-btn nho" href="{{ url_for('benh_an.ke_don', ma_lan_kham=k.ma_lan_kham) }}">Lập đơn mới</a>{% endif %}</div>
+      <p>{{ k.tom_tat }}</p>
+      <div class="hang">{% for c in k.chan_doan %}<span class="bd {{ 'bd-HUY' if c.trang_thai == 'DA_HUY' else 'bd-DA_XAC_NHAN' }}">
+      {{ c.ma_icd10 }} · {{ c.mo_ta }} {{ '· Đã hủy' if c.trang_thai == 'DA_HUY' else '· Chính' if c.la_chan_doan_chinh else '' }}</span>{% endfor %}</div>
+      {% for d in k.don %}
+      <div class="card mau"><div class="tieu-de"><b>Đơn {{ d.ma_don }} · {{ d.thoi_diem_ke.strftime('%d/%m/%Y %H:%M') }}</b>
+      {% if d.trang_thai == 'HIEU_LUC' %}
+      <form method="post" action="{{ url_for('benh_an.huy_don', ma_don=d.ma_don) }}" onsubmit="return confirm('Hủy đơn này? Lịch sử vẫn được giữ.');">
+        <button class="nguy nho">Hủy đơn</button></form>
+      {% else %}<span class="bd bd-HUY">Đã hủy</span>{% endif %}</div>
+      <div class="bang"><table><tr><th>Thuốc</th><th>SL</th><th>Liều dùng</th></tr>
+      {% for t in d.thuoc %}<tr><td>{{ t.ten_thuoc }} · {{ t.ham_luong }}</td><td>{{ t.so_luong }}</td><td>{{ t.lieu_dung }}</td></tr>{% endfor %}</table></div></div>
+      {% endfor %}
+    </article>
+    {% else %}<p class="trong-rong">Chưa có lần khám.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

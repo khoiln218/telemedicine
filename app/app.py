@@ -4,6 +4,7 @@ from flask import Flask, flash, redirect, render_template, request, session, url
 
 import auth
 import config
+import benh_an
 import benh_nhan
 import db
 import lich_hen
@@ -15,6 +16,7 @@ app.secret_key = config.SECRET_KEY
 app.register_blueprint(lich_hen.bp)
 app.register_blueprint(benh_nhan.bp)
 app.register_blueprint(tai_khoan.bp)
+app.register_blueprint(benh_an.bp)
 
 
 def _menu(vai_tro):

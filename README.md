@@ -148,6 +148,17 @@ Màn hình mảng B (T49), lỗi vi phạm quy tắc hiện kèm mã BR:
 | Quản trị tài khoản (`qt26`)                   | Cấp tài khoản nhân viên, khóa, mở khóa                                                                       |
 | Mọi vai trò                                       | Đổi mật khẩu                                                                                                     |
 
+Màn hình mảng C (T50):
+
+| Vai trò | Màn hình |
+|---|---|
+| Bác sĩ | Bệnh án: ghi lần khám cho lịch hoàn thành của mình, kê đơn, xem lịch sử, hủy đơn và ghi nhận dị ứng |
+| Bệnh nhân | Hồ sơ của tôi: xem chẩn đoán, đơn hiệu lực và dị ứng của mình |
+| Quản trị danh mục | Trang chủ thống kê danh mục thuốc, hoạt chất và ICD-10 |
+
+Luồng ghi lần khám và đơn lưu trong giao dịch; lỗi BR-C01 hiển thị khi thuốc chứa hoạt chất dị ứng.
+Kịch bản trình bày và câu hỏi diễn tập mảng C: [T50–T51–T53](docs/8_demo/T50_T51_Demo_MangC.md).
+
 ## Chạy script SQL
 
 **Tạo dữ liệu demo mới** (dừng ứng dụng trước; **xóa toàn bộ** dữ liệu trong CSDL `telemedicine`):

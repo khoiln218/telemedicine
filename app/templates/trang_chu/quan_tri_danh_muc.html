@@ -1,0 +1,16 @@
+<div class="tieu-de"><div><h1>Xin chào, {{ user.ten_dang_nhap }}</h1>
+<p class="ghi-chu">{{ thu }}, {{ ngay.strftime('%d/%m/%Y') }} · Quản trị danh mục</p></div></div>
+<div class="kpi">
+  <div class="tile"><span class="nhan">Thuốc</span><span class="so">{{ d.so.thuoc }}</span><span class="them">{{ d.so.thanh_phan }} dòng thành phần</span></div>
+  <div class="tile"><span class="nhan">Hoạt chất</span><span class="so">{{ d.so.hoat_chat }}</span></div>
+  <div class="tile"><span class="nhan">Mã ICD-10</span><span class="so">{{ d.so.icd }}</span></div>
+  <div class="tile{{ ' can-lam' if d.so.thieu }}"><span class="nhan">Thuốc chưa khai báo hoạt chất</span><span class="so">{{ d.so.thieu }}</span></div>
+</div>
+<div class="hai-cot">
+  <section class="khoi rong"><h2>Hoạt chất có trong nhiều thuốc nhất</h2><div class="card bang"><table>
+  <tr><th>Hoạt chất</th><th>Số thuốc</th></tr>{% for h in d.hoat_chat %}<tr><td>{{ h.ten_hoat_chat }}</td><td>{{ h.so }}</td></tr>
+  {% else %}<tr><td colspan="2" class="trong">Chưa có hoạt chất.</td></tr>{% endfor %}</table></div></section>
+  <section class="khoi hep"><h2>Tiền tố mã ICD-10</h2><div class="card bang"><table>
+  <tr><th>Tiền tố</th><th>Số mã</th></tr>{% for i in d.icd %}<tr><td>{{ i.chuong }}</td><td>{{ i.so }}</td></tr>
+  {% else %}<tr><td colspan="2" class="trong">Chưa có mã.</td></tr>{% endfor %}</table></div></section>
+</div>

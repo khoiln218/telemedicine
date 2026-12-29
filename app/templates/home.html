@@ -4,6 +4,8 @@
 {% if user.vai_tro == 'LE_TAN' %}{% include "trang_chu/le_tan.html" %}
 {% elif user.vai_tro == 'QUAN_TRI_TAI_KHOAN' %}{% include "trang_chu/quan_tri_tai_khoan.html" %}
 {% elif user.vai_tro == 'BENH_NHAN' %}{% include "trang_chu/benh_nhan.html" %}
+{% elif user.vai_tro == 'BAC_SI' %}{% include "trang_chu/bac_si.html" %}
+{% elif user.vai_tro == 'QUAN_TRI_DANH_MUC' %}{% include "trang_chu/quan_tri_danh_muc.html" %}
 {% else %}
 {# Vai trò mảng A, C: trang chủ đơn giản cho tới khi T48, T50 bổ sung dashboard (thiết kế: docs/8_giao-dien/trang-chu/) #}
 <div class="tieu-de">
