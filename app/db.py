@@ -31,6 +31,8 @@ def phien_lam_viec(user):
 
 # Lỗi ràng buộc -> thông điệp cho người dùng; trigger đã có thông điệp BR-xxx riêng
 LOI_RANG_BUOC = {
+    "di_ung_pkey": "Dị ứng với hoạt chất này đã được ghi nhận cho bệnh nhân.",
+    "lan_kham_ma_lh_key": "Lịch hẹn này đã có lần khám. Mở bệnh án để xem.",
     "ex_lich_hen_bac_si": "BR-B02: bác sĩ đã có lịch hẹn khác trùng giờ này.",
     "ex_lich_hen_benh_nhan": "BR-B02: bệnh nhân đã có lịch hẹn khác trùng giờ này.",
     "benh_nhan_sdt_key": "Số điện thoại đã thuộc về bệnh nhân khác.",
