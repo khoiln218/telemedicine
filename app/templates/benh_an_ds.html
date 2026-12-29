@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Bệnh án{% endblock %}
+{% block content %}
+<div class="tieu-de"><div><h1>Bệnh án</h1><p>Lịch đã hoàn thành của bác sĩ đang đăng nhập.</p></div></div>
+<div class="card bang">
+  <table><thead><tr><th>Lịch</th><th>Bệnh nhân</th><th>Thời gian</th><th>Lý do</th><th>Thao tác</th></tr></thead>
+  <tbody>{% for l in rows %}
+    <tr><td>{{ l.ma_lh }}</td><td><a href="{{ url_for('benh_an.chi_tiet', ma_bn=l.ma_bn) }}">{{ l.ho_ten }}</a></td>
+    <td>{{ l.thoi_gian_bd.strftime('%d/%m/%Y %H:%M') }}</td><td>{{ l.ly_do_kham }}</td><td>
+    {% if l.ma_lan_kham %}<span class="bd bd-HOAN_THANH">Đã ghi</span>
+    {% else %}<a class="btn nho" href="{{ url_for('benh_an.kham', ma_lh=l.ma_lh) }}">Ghi lần khám</a>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="trong">Chưa có lịch hoàn thành.</td></tr>{% endfor %}</tbody></table>
+</div>
+{% endblock %}

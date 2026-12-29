@@ -74,11 +74,16 @@ def benh_nhan(conn):
         "       phong_hoac_nen_tang AS noi_kham, ten_bac_si, chuyen_khoa, ly_do_kham"
         " FROM v_lich_hen_cua_toi ORDER BY thoi_gian_bd DESC").fetchall()
     bay_gio = datetime.now()
+    di_ung = conn.execute("SELECT * FROM v_di_ung_cua_toi ORDER BY ten_hoat_chat").fetchall()
+    don = conn.execute(
+        "SELECT DISTINCT ma_don, thoi_diem_ke FROM v_ho_so_cua_toi WHERE ma_don IS NOT NULL"
+        " ORDER BY thoi_diem_ke DESC LIMIT 1").fetchone()
     sap_toi = sorted((r for r in rows if r["thoi_gian_kt"] >= bay_gio and r["trang_thai"] in ("DA_DAT", "DA_XAC_NHAN")),
                      key=lambda r: r["thoi_gian_bd"])
     da_qua = [r for r in rows if r["thoi_gian_kt"] < bay_gio][:4]
     return {"sap_toi": sap_toi, "da_qua": da_qua,
-            "da_kham": sum(r["trang_thai"] == "HOAN_THANH" for r in rows), "tong": len(rows)}
+            "da_kham": sum(r["trang_thai"] == "HOAN_THANH" for r in rows), "tong": len(rows),
+            "di_ung": di_ung, "don": don}
 
 
 def du_lieu(conn, user, ngay):
@@ -90,4 +95,48 @@ def du_lieu(conn, user, ngay):
         return quan_tri_tai_khoan(conn)
     if vai_tro == "BENH_NHAN":
         return benh_nhan(conn)
+    if vai_tro == "BAC_SI":
+        return bac_si(conn, user["ma_nv"], ngay)
+    if vai_tro == "QUAN_TRI_DANH_MUC":
+        return danh_muc(conn)
     return None
+
+
+def bac_si(conn, ma_nv, ngay):
+    lich = conn.execute(
+        "SELECT l.*, bn.ho_ten, k.ma_lan_kham FROM lich_hen l"
+        " JOIN benh_nhan bn USING (ma_bn) LEFT JOIN lan_kham k USING (ma_lh)"
+        " WHERE l.ma_bac_si = %s AND l.thoi_gian_bd::date = %s ORDER BY l.thoi_gian_bd",
+        (ma_nv, ngay)).fetchall()
+    so = conn.execute(
+        "SELECT count(*) AS tong FROM lan_kham k JOIN lich_hen l USING (ma_lh)"
+        " WHERE l.ma_bac_si = %s AND k.thoi_diem_kham >= %s::date - 30"
+        " AND k.thoi_diem_kham < %s::date + 1", (ma_nv, ngay, ngay)).fetchone()["tong"]
+    ca = conn.execute(
+        "SELECT thoi_gian_bd, thoi_gian_kt FROM ca_lam_viec WHERE ma_bac_si = %s"
+        " AND thoi_gian_bd::date >= %s::date - %s AND thoi_gian_bd::date < %s::date + %s"
+        " AND trang_thai <> 'HUY' ORDER BY thoi_gian_bd",
+        (ma_nv, ngay, ngay.weekday(), ngay, 7 - ngay.weekday())).fetchall()
+    ten = conn.execute(
+        "SELECT nv.ho_ten, COALESCE(ck.ten_chuyen_khoa, 'Đa khoa') AS chuyen_khoa"
+        " FROM nhan_vien nv LEFT JOIN bac_si_chuyen_khoa b ON b.ma_bac_si = nv.ma_nv"
+        " LEFT JOIN chuyen_khoa ck USING (ma_chuyen_khoa) WHERE nv.ma_nv = %s", (ma_nv,)).fetchone()
+    return {"lich": lich, "so_30": so, "ca": ca, "ten": ten,
+            "cho_ghi": sum(l["trang_thai"] == "HOAN_THANH" and not l["ma_lan_kham"] for l in lich),
+            "da_ghi": sum(bool(l["ma_lan_kham"]) for l in lich)}
+
+
+def danh_muc(conn):
+    so = conn.execute(
+        "SELECT (SELECT count(*) FROM thuoc) AS thuoc, (SELECT count(*) FROM hoat_chat) AS hoat_chat,"
+        " (SELECT count(*) FROM ma_icd10) AS icd, (SELECT count(*) FROM thuoc_hoat_chat) AS thanh_phan,"
+        " (SELECT count(*) FROM thuoc t WHERE NOT EXISTS"
+        " (SELECT 1 FROM thuoc_hoat_chat h WHERE h.ma_thuoc = t.ma_thuoc)) AS thieu").fetchone()
+    hoat_chat = conn.execute(
+        "SELECT h.ten_hoat_chat, count(t.ma_thuoc) AS so FROM hoat_chat h"
+        " LEFT JOIN thuoc_hoat_chat t USING (ma_hoat_chat) GROUP BY h.ma_hoat_chat"
+        " ORDER BY so DESC, h.ten_hoat_chat LIMIT 5").fetchall()
+    icd = conn.execute(
+        "SELECT left(ma_icd10, 1) AS chuong, count(*) AS so FROM ma_icd10"
+        " GROUP BY left(ma_icd10, 1) ORDER BY so DESC, chuong").fetchall()
+    return {"so": so, "hoat_chat": hoat_chat, "icd": icd}
