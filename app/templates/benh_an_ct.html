@@ -22,19 +22,60 @@
       <div class="tieu-de"><b>{{ k.thoi_diem_kham.strftime('%d/%m/%Y %H:%M') }} · Lịch {{ k.ma_lh }} · {{ k.ten_bac_si }}</b>
       {% if user.ma_nv == k.ma_bac_si %}<a class="btn phu-btn nho" href="{{ url_for('benh_an.ke_don', ma_lan_kham=k.ma_lan_kham) }}">Lập đơn mới</a>{% endif %}</div>
       <p>{{ k.tom_tat }}</p>
-      <div class="hang">{% for c in k.chan_doan %}<span class="bd {{ 'bd-HUY' if c.trang_thai == 'DA_HUY' else 'bd-DA_XAC_NHAN' }}">
-      {{ c.ma_icd10 }} · {{ c.mo_ta }} {{ '· Đã hủy' if c.trang_thai == 'DA_HUY' else '· Chính' if c.la_chan_doan_chinh else '' }}</span>{% endfor %}</div>
+      <div class="ds-chan-doan">{% for c in k.chan_doan %}<div class="muc-chan-doan"><span class="bd {{ 'bd-HUY' if c.trang_thai == 'DA_HUY' else 'bd-DA_XAC_NHAN' }}">
+      {{ c.ma_icd10 }} · {{ c.mo_ta }} {{ '· Đã hủy' if c.trang_thai == 'DA_HUY' else '· Chính' if c.la_chan_doan_chinh else '' }}</span>
+      {% if c.trang_thai == 'HIEU_LUC' and user.ma_nv == k.ma_bac_si %}
+      <details class="thao-tac-chan-doan">
+        <summary aria-label="Thao tác cho chẩn đoán {{ c.ma_icd10 }}">Thao tác</summary>
+        <form method="post" action="{{ url_for('benh_an.huy_chan_doan', ma_chan_doan=c.ma_chan_doan) }}" onsubmit="return confirm('Hủy chẩn đoán này? Lịch sử vẫn được giữ.');">
+          <button class="nguy nho">Hủy chẩn đoán</button>
+        </form>
+      </details>{% endif %}</div>{% endfor %}</div>
       {% for d in k.don %}
       <div class="card mau"><div class="tieu-de"><b>Đơn {{ d.ma_don }} · {{ d.thoi_diem_ke.strftime('%d/%m/%Y %H:%M') }}</b>
-      {% if d.trang_thai == 'HIEU_LUC' %}
+      {% if d.trang_thai == 'HIEU_LUC' and user.ma_nv == k.ma_bac_si %}
       <form method="post" action="{{ url_for('benh_an.huy_don', ma_don=d.ma_don) }}" onsubmit="return confirm('Hủy đơn này? Lịch sử vẫn được giữ.');">
         <button class="nguy nho">Hủy đơn</button></form>
-      {% else %}<span class="bd bd-HUY">Đã hủy</span>{% endif %}</div>
+      {% elif d.trang_thai == 'DA_HUY' %}<span class="bd bd-HUY">Đã hủy</span>{% endif %}</div>
       <div class="bang"><table><tr><th>Thuốc</th><th>SL</th><th>Liều dùng</th></tr>
-      {% for t in d.thuoc %}<tr><td>{{ t.ten_thuoc }} · {{ t.ham_luong }}</td><td>{{ t.so_luong }}</td><td>{{ t.lieu_dung }}</td></tr>{% endfor %}</table></div></div>
+      {% for t in d.thuoc %}<tr><td>{{ t.ten_thuoc }}{% if t.ham_luong and t.ham_luong|trim %} · {{ t.ham_luong|trim }}{% endif %}</td><td>{{ t.so_luong }}</td><td>{{ t.lieu_dung }}</td></tr>{% endfor %}</table></div></div>
       {% endfor %}
     </article>
     {% else %}<p class="trong-rong">Chưa có lần khám.</p>{% endfor %}
   </section>
 </div>
+<script>
+(() => {
+  const menus = [...document.querySelectorAll('details.thao-tac-chan-doan')];
+  function close(menu) {
+    menu.open = false;
+  }
+  menus.forEach(menu => {
+    menu.addEventListener('toggle', () => {
+      if (menu.open) menus.forEach(other => { if (other !== menu) close(other); });
+    });
+    menu.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'mouse' && menu.open) {
+        if (menu.contains(document.activeElement) && document.activeElement.matches(':focus-visible')) return;
+        close(menu);
+      }
+    });
+    menu.addEventListener('focusout', event => {
+      if (event.relatedTarget && !menu.contains(event.relatedTarget)) close(menu);
+    });
+  });
+  document.addEventListener('pointerdown', event => {
+    menus.forEach(menu => { if (menu.open && !menu.contains(event.target)) close(menu); });
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const open = menus.find(menu => menu.open);
+    if (open) {
+      close(open);
+      open.querySelector('summary').focus();
+      event.preventDefault();
+    }
+  });
+})();
+</script>
 {% endblock %}

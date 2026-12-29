@@ -222,7 +222,7 @@ CREATE OR REPLACE VIEW v_ho_so_tom_tat AS
 SELECT l.ma_bn, l.ma_bac_si, k.ma_lh, k.ma_lan_kham, k.thoi_diem_kham, k.tom_tat,
        cd.ma_chan_doan, cd.ma_icd10, i.mo_ta AS mo_ta_chan_doan,
        d.ma_don, d.thoi_diem_ke, d.trang_thai AS trang_thai_don,
-       cdt.ma_thuoc, t.ten_thuoc, cdt.so_luong, cdt.lieu_dung
+       cdt.ma_thuoc, t.ten_thuoc, cdt.so_luong, cdt.lieu_dung, t.ham_luong
   FROM lan_kham k JOIN lich_hen l ON l.ma_lh = k.ma_lh
   LEFT JOIN chan_doan cd ON cd.ma_lan_kham = k.ma_lan_kham AND cd.trang_thai = 'HIEU_LUC'
   LEFT JOIN ma_icd10 i ON i.ma_icd10 = cd.ma_icd10
