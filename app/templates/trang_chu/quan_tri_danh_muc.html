@@ -1,5 +1,10 @@
 <div class="tieu-de"><div><h1>Xin chào, {{ user.ten_dang_nhap }}</h1>
-<p class="ghi-chu">{{ thu }}, {{ ngay.strftime('%d/%m/%Y') }} · Quản trị danh mục</p></div></div>
+<p class="ghi-chu">{{ thu }}, {{ ngay.strftime('%d/%m/%Y') }} · Quản trị danh mục</p></div>
+<div class="nut">
+  <a class="btn" href="{{ url_for('danh_muc.them_thuoc') }}">+ Thêm thuốc</a>
+  <a class="btn phu-btn" href="{{ url_for('danh_muc.hoat_chat') }}">+ Thêm hoạt chất</a>
+  <a class="btn phu-btn" href="{{ url_for('danh_muc.icd10') }}">+ Thêm mã ICD-10</a>
+</div></div>
 <div class="kpi">
   <div class="tile"><span class="nhan">Thuốc</span><span class="so">{{ d.so.thuoc }}</span><span class="them">{{ d.so.thanh_phan }} dòng thành phần</span></div>
   <div class="tile"><span class="nhan">Hoạt chất</span><span class="so">{{ d.so.hoat_chat }}</span></div>

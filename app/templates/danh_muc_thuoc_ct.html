@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_duong_dan.html" import duong_dan with context %}
+{% block title %}{{ t.ten_thuoc }}{% endblock %}
+{% block content %}
+<div class="tieu-de"><div>{{ duong_dan([('Danh mục thuốc', url_for('danh_muc.thuoc'))], t.ten_thuoc) }}
+<h1>{{ t.ten_thuoc }} <small>mã {{ t.ma_thuoc }}</small></h1></div></div>
+<p class="ghi-chu">Thuốc đã xuất hiện trong đơn không sửa được; khi đó hãy thêm thuốc mới.</p>
+<div class="hai-cot">
+  <section class="khoi rong"><h2>Thành phần</h2><div class="card bang"><table>
+    <tr><th>Hoạt chất</th><th>Hàm lượng</th></tr>
+    {% for p in thanh_phan %}<tr><td>{{ p.ten_hoat_chat }}</td><td>
+      <form method="post" class="hang"><input type="hidden" name="viec" value="sua_hc"><input type="hidden" name="ma_hoat_chat" value="{{ p.ma_hoat_chat }}">
+      <input name="ham_luong_hc" value="{{ p.ham_luong }}" maxlength="80" aria-label="Hàm lượng {{ p.ten_hoat_chat }}" style="max-width: 180px" required><button class="phu-btn nho">Lưu</button></form></td></tr>
+    {% else %}<tr><td colspan="2" class="trong">Chưa khai báo hoạt chất.</td></tr>{% endfor %}
+  </table></div>
+  <form method="post" class="card luoi"><input type="hidden" name="viec" value="them_hc">
+    <label>Thêm hoạt chất <select name="ma_hoat_chat" required><option value="">Chọn hoạt chất</option>
+      {% for h in hoat_chat %}<option value="{{ h.ma_hoat_chat }}">{{ h.ten_hoat_chat }}</option>{% endfor %}</select></label>
+    <label>Hàm lượng <input name="ham_luong_hc" maxlength="80" required></label>
+    <div><button>Thêm</button></div>
+  </form></section>
+  <form method="post" class="card mau hep"><h2>Thông tin thuốc</h2><input type="hidden" name="viec" value="thuoc">
+    <label>Tên thuốc <input name="ten_thuoc" value="{{ t.ten_thuoc }}" maxlength="150" required></label>
+    <label>Dạng bào chế <input name="dang_bao_che" value="{{ t.dang_bao_che }}" maxlength="80" required></label>
+    <label>Hàm lượng <input name="ham_luong" value="{{ t.ham_luong }}" maxlength="80" required></label>
+    <div><button>Lưu thay đổi</button></div>
+  </form>
+</div>
+{% endblock %}

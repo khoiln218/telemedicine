@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% from "_duong_dan.html" import duong_dan with context %}
 {% block title %}Lập đơn thuốc{% endblock %}
 {% block content %}
-<div class="tieu-de"><div><a href="{{ url_for('benh_an.chi_tiet', ma_bn=k.ma_bn) }}">‹ Bệnh án</a>
+<div class="tieu-de"><div>{{ duong_dan([('Bệnh án', url_for('benh_an.danh_sach')), (k.ho_ten, url_for('benh_an.chi_tiet', ma_bn=k.ma_bn))], 'Lập đơn thuốc') }}
 <h1>Lập đơn · Lần khám {{ k.ma_lan_kham }}</h1></div></div>
 {% if di_ung %}<div class="canh-bao"><b>Dị ứng đã ghi nhận:</b>
 {% for d in di_ung %}<span>{{ d.ten_hoat_chat }}</span> {% endfor %}</div>{% endif %}

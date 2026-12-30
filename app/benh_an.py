@@ -4,8 +4,12 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, s
 
 import auth
 import db
+import phan_trang
 
 bp = Blueprint("benh_an", __name__, url_prefix="/benh-an")
+
+
+KHAM_DUOC = ("DA_XAC_NHAN", "HOAN_THANH")
 
 
 def _lich_cua_bac_si(conn, ma_lh, user):
@@ -46,18 +50,14 @@ def _doc_dong_thuoc(f):
 @auth.can_vai_tro("BAC_SI")
 def danh_sach():
     user = session["user"]
-    trang = request.args.get("trang", 1, type=int)
-    trang = max(1, trang)
-    so_moi_trang = 50
     with db.phien_lam_viec(user) as conn:
         rows = conn.execute(
-            "SELECT l.ma_lh, l.ma_bn, l.thoi_gian_bd, l.ly_do_kham, bn.ho_ten, k.ma_lan_kham"
+            "SELECT l.ma_lh, l.ma_bn, l.thoi_gian_bd, l.ly_do_kham, bn.ho_ten, k.ma_lan_kham, count(*) OVER() AS tong"
             " FROM lich_hen l JOIN benh_nhan bn USING (ma_bn) LEFT JOIN lan_kham k USING (ma_lh)"
             " WHERE l.ma_bac_si = %s AND l.trang_thai = 'HOAN_THANH'"
             " ORDER BY (k.ma_lan_kham IS NOT NULL), l.thoi_gian_bd DESC, l.ma_lh DESC"
-            " LIMIT %s OFFSET %s", (user["ma_nv"], so_moi_trang + 1, (trang - 1) * so_moi_trang)).fetchall()
-    return render_template("benh_an_ds.html", rows=rows[:so_moi_trang], trang=trang,
-                           co_trang_sau=len(rows) > so_moi_trang)
+            " LIMIT %s OFFSET %s", (user["ma_nv"], *phan_trang.gioi_han())).fetchall()
+    return render_template("benh_an_ds.html", rows=rows, p=phan_trang.thong_tin(rows))
 
 
 def _lich_su(conn, ma_bn):
@@ -117,7 +117,7 @@ def kham(ma_lh):
         lich = _lich_cua_bac_si(conn, ma_lh, user)
         if lich is None:
             abort(404)
-        if lich["trang_thai"] != "HOAN_THANH":
+        if lich["trang_thai"] not in KHAM_DUOC:
             abort(403)
         di_ung = _di_ung(conn, lich["ma_bn"])
         icd = conn.execute("SELECT * FROM ma_icd10 ORDER BY ma_icd10").fetchall()
@@ -136,8 +136,11 @@ def kham(ma_lh):
             with db.phien_lam_viec(user) as conn:
                 # Kiểm tra lại trong giao dịch; trigger vẫn là nơi kiểm soát cuối cùng.
                 hien_tai = _lich_cua_bac_si(conn, ma_lh, user)
-                if not hien_tai or hien_tai["trang_thai"] != "HOAN_THANH":
+                if not hien_tai or hien_tai["trang_thai"] not in KHAM_DUOC:
                     abort(403)
+                # Bác sĩ lưu lần khám thì lịch chuyển hoàn thành, trong cùng giao dịch (BR-B08, BR-C02)
+                if hien_tai["trang_thai"] == "DA_XAC_NHAN":
+                    conn.execute("SELECT hoan_thanh_lich_hen(%s)", (ma_lh,))
                 k = conn.execute(
                     "INSERT INTO lan_kham (ma_lh, thoi_diem_kham, tom_tat, created_by)"
                     " VALUES (%s, LOCALTIMESTAMP, %s, %s) RETURNING ma_lan_kham",
@@ -174,7 +177,8 @@ def ke_don(ma_lan_kham):
     user = session["user"]
     with db.phien_lam_viec(user) as conn:
         k = conn.execute(
-            "SELECT k.*, l.ma_bn FROM lan_kham k JOIN lich_hen l USING (ma_lh)"
+            "SELECT k.*, l.ma_bn, bn.ho_ten FROM lan_kham k JOIN lich_hen l USING (ma_lh)"
+            " JOIN benh_nhan bn USING (ma_bn)"
             " WHERE k.ma_lan_kham = %s AND l.ma_bac_si = %s",
             (ma_lan_kham, user["ma_nv"])).fetchone()
         if not k:

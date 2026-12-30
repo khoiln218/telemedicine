@@ -6,6 +6,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, s
 
 import auth
 import db
+import phan_trang
 
 bp = Blueprint("lich_hen", __name__, url_prefix="/lich-hen")
 
@@ -87,20 +88,21 @@ def danh_sach():
     bac_si = sap_toi = None
     with db.phien_lam_viec(user) as conn:
         if user["vai_tro"] == "BENH_NHAN":   # chỉ có view v_lich_hen_cua_toi (BR-B08)
+            cot = ("SELECT ma_lh, thoi_gian_bd, thoi_gian_kt, trang_thai, hinh_thuc, link_phien,"
+                   "       phong_hoac_nen_tang AS noi_kham, ten_bac_si, chuyen_khoa, ly_do_kham, phi_kham")
             rows = conn.execute(
-                "SELECT ma_lh, thoi_gian_bd, thoi_gian_kt, trang_thai, hinh_thuc, link_phien,"
-                "       phong_hoac_nen_tang AS noi_kham, ten_bac_si, chuyen_khoa, ly_do_kham, phi_kham"
-                " FROM v_lich_hen_cua_toi ORDER BY thoi_gian_bd DESC LIMIT 200"
-            ).fetchall()
-            bay_gio = datetime.now()
-            sap_toi = min((r for r in rows if r["thoi_gian_kt"] >= bay_gio and r["trang_thai"] in ("DA_DAT", "DA_XAC_NHAN")),
-                          key=lambda r: r["thoi_gian_bd"], default=None)
+                cot + ", count(*) OVER() AS tong FROM v_lich_hen_cua_toi ORDER BY thoi_gian_bd DESC, ma_lh DESC"
+                " LIMIT %s OFFSET %s", phan_trang.gioi_han()).fetchall()
+            # Lịch sắp tới lấy riêng, không phụ thuộc trang đang xem
+            sap_toi = conn.execute(
+                cot + " FROM v_lich_hen_cua_toi WHERE thoi_gian_kt >= %s AND trang_thai IN ('DA_DAT', 'DA_XAC_NHAN')"
+                " ORDER BY thoi_gian_bd LIMIT 1", (datetime.now(),)).fetchone()
         else:
             rows = conn.execute(
                 "SELECT l.ma_lh, l.thoi_gian_bd, l.thoi_gian_kt, l.trang_thai, l.hinh_thuc, l.ma_giay,"
                 "       COALESCE(l.phong_kham, l.nen_tang) AS noi_kham, nv.ho_ten AS ten_bac_si,"
                 "       COALESCE(ck.ten_chuyen_khoa, 'Đa khoa') AS chuyen_khoa, l.ly_do_kham, l.phi_kham,"
-                "       bn.ho_ten AS ten_bn, bn.sdt, l.ma_bn"
+                "       bn.ho_ten AS ten_bn, bn.sdt, l.ma_bn, count(*) OVER() AS tong"
                 " FROM lich_hen l JOIN benh_nhan bn USING (ma_bn)"
                 " JOIN nhan_vien nv ON nv.ma_nv = l.ma_bac_si"
                 " LEFT JOIN bac_si_chuyen_khoa bck ON bck.ma_bac_si = l.ma_bac_si"
@@ -108,12 +110,38 @@ def danh_sach():
                 " WHERE l.thoi_gian_bd >= %(d)s::date AND l.thoi_gian_bd < %(d)s::date + 1"
                 + (" AND l.ma_bac_si = %(nv)s" if cua_toi else "")
                 + (" AND l.ma_bac_si = %(bs)s::int" if loc_bs else "")
-                + " ORDER BY l.thoi_gian_bd LIMIT 500",
-                {"d": ngay, "nv": user["ma_nv"], "bs": loc_bs}).fetchall()
+                + " ORDER BY l.thoi_gian_bd, l.ma_lh LIMIT %(lim)s OFFSET %(off)s",
+                dict(zip(("lim", "off"), phan_trang.gioi_han()), d=ngay, nv=user["ma_nv"], bs=loc_bs)).fetchall()
             if user["vai_tro"] == "LE_TAN":
                 bac_si = _bac_si(conn)
+        _gan_link_benh_an(conn, user, rows)
     return render_template("lich_hen_ds.html", rows=rows, ngay=ngay, thu=THU[ngay.weekday()], cua_toi=cua_toi,
-                           loc_bs=loc_bs, bac_si=bac_si, sap_toi=sap_toi, TRANG_THAI=TRANG_THAI)
+                           loc_bs=loc_bs, bac_si=bac_si, sap_toi=sap_toi, TRANG_THAI=TRANG_THAI,
+                           p=phan_trang.thong_tin(rows))
+
+
+def _gan_link_benh_an(conn, user, rows):
+    """Bấm vào lịch hẹn thì mở bệnh án. Lễ tân không được xem bệnh án (BR-C06) nên không gắn link."""
+    if user["vai_tro"] == "BENH_NHAN":
+        lan = {r["ma_lh"]: r["ma_lan_kham"]
+               for r in conn.execute("SELECT DISTINCT ma_lh, ma_lan_kham FROM v_ho_so_cua_toi").fetchall()}
+        for r in rows:
+            if r["ma_lh"] in lan:
+                r["url"] = url_for("benh_an.cua_toi", _anchor=f"lk-{lan[r['ma_lh']]}")
+    elif user["vai_tro"] == "BAC_SI":
+        lan = {r["ma_lh"]: (r["ma_lan_kham"], r["ma_bac_si"]) for r in conn.execute(
+            "SELECT l.ma_lh, l.ma_bac_si, k.ma_lan_kham FROM lich_hen l LEFT JOIN lan_kham k USING (ma_lh)"
+            " WHERE l.ma_lh = ANY(%s)", ([r["ma_lh"] for r in rows],)).fetchall()}
+        for r in rows:
+            ma_lan_kham, ma_bac_si = lan[r["ma_lh"]]
+            r["da_ghi"] = ma_lan_kham is not None and ma_bac_si == user["ma_nv"]
+            # Lịch đã xác nhận hoặc hoàn thành của mình mà chưa ghi lần khám: mở thẳng form ghi (BR-C02)
+            if r["trang_thai"] in ("DA_XAC_NHAN", "HOAN_THANH") and not ma_lan_kham and ma_bac_si == user["ma_nv"]:
+                r["url"] = url_for("benh_an.kham", ma_lh=r["ma_lh"])
+                r["nut_kham"] = "Khám" if r["trang_thai"] == "DA_XAC_NHAN" else "Ghi lần khám"
+            else:
+                r["url"] = url_for("benh_an.chi_tiet", ma_bn=r["ma_bn"],
+                                   _anchor=f"lk-{ma_lan_kham}" if ma_lan_kham else None)
 
 
 def _bac_si(conn, phong=False):

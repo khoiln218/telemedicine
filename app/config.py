@@ -6,6 +6,8 @@ load_dotenv()
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://localhost:5432/telemedicine")
 SECRET_KEY = os.environ.get("SECRET_KEY", "dev")
+# Số lễ tân hiện cho bệnh nhân; số mặc định là số giả để demo
+SDT_HO_TRO = os.environ.get("SDT_HO_TRO", "1900 8989")
 
 # vai_tro trong tai_khoan -> role PostgreSQL (sql/rbac.sql) và tên hiển thị
 VAI_TRO = {
@@ -27,6 +29,7 @@ MENU = {
                ("Bệnh án", "benh_an.danh_sach"), ("Bác sĩ", "bac_si.danh_sach")],
     "QUAN_TRI_NHAN_SU": [("Bác sĩ & lịch làm việc", "bac_si.danh_sach")],
     "QUAN_TRI_TAI_KHOAN": [("Tài khoản", "tai_khoan.danh_sach")],
-    "QUAN_TRI_DANH_MUC": [],
+    "QUAN_TRI_DANH_MUC": [("Thuốc", "danh_muc.thuoc"), ("Hoạt chất", "danh_muc.hoat_chat"),
+                          ("Mã ICD-10", "danh_muc.icd10")],
     "BENH_NHAN": [("Lịch hẹn", "lich_hen.danh_sach"), ("Hồ sơ của tôi", "benh_an.cua_toi")],
 }

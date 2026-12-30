@@ -4,6 +4,7 @@ from flask import Blueprint, flash, redirect, render_template, request, session,
 import auth
 import config
 import db
+import phan_trang
 
 bp = Blueprint("tai_khoan", __name__, url_prefix="/tai-khoan")
 
@@ -37,16 +38,17 @@ def danh_sach():
     with db.phien_lam_viec(session["user"]) as conn:
         # Không chọn mat_khau_hash: quản trị tài khoản không có quyền đọc cột này
         rows = conn.execute(
-            "SELECT t.ten_dang_nhap, t.vai_tro, t.trang_thai, t.ma_bn, t.ma_nv, nv.ho_ten"
+            "SELECT t.ten_dang_nhap, t.vai_tro, t.trang_thai, t.ma_bn, t.ma_nv, nv.ho_ten, count(*) OVER() AS tong"
             " FROM tai_khoan t LEFT JOIN nhan_vien nv ON nv.ma_nv = t.ma_nv"
             " WHERE (%(vt)s = '' AND t.vai_tro <> 'BENH_NHAN' OR t.vai_tro = %(vt)s)"
             "   AND t.ten_dang_nhap LIKE %(q)s || '%%'"
-            " ORDER BY t.vai_tro, t.ten_dang_nhap LIMIT 200", {"vt": vai_tro, "q": q}).fetchall()
+            " ORDER BY t.vai_tro, t.ten_dang_nhap LIMIT %(lim)s OFFSET %(off)s",
+            dict(zip(("lim", "off"), phan_trang.gioi_han()), vt=vai_tro, q=q)).fetchall()
         chua_co = conn.execute(
             "SELECT nv.ma_nv, nv.ho_ten, nv.loai_nv FROM nhan_vien nv"
             " WHERE NOT EXISTS (SELECT 1 FROM tai_khoan t WHERE t.ma_nv = nv.ma_nv) ORDER BY nv.ho_ten").fetchall()
     return render_template("tai_khoan_ds.html", rows=rows, chua_co=chua_co, vai_tro=vai_tro, q=q,
-                           VAI_TRO=config.VAI_TRO)
+                           VAI_TRO=config.VAI_TRO, p=phan_trang.thong_tin(rows))
 
 
 @bp.post("/them")

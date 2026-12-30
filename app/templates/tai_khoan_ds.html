@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_phan_trang.html" import phan_trang with context %}
 {% block title %}Tài khoản{% endblock %}
 {% block content %}
 <h1>Tài khoản</h1>
@@ -12,7 +13,7 @@
     <label>Tên đăng nhập <input name="ten_dang_nhap" required></label>
     <button>Tạo tài khoản</button>
   </form>
-  <p class="ghi-chu">Vai trò lấy theo loại nhân viên (BR-B09); mật khẩu tạm hiện một lần sau khi tạo.</p>
+  <p class="ghi-chu">Vai trò lấy theo loại nhân viên; mật khẩu tạm hiện một lần sau khi tạo.</p>
   {% else %}
   <p class="ghi-chu">Mọi nhân viên đã có tài khoản.</p>
   {% endif %}
@@ -50,4 +51,5 @@
     {% endfor %}
   </table>
 </div>
+{{ phan_trang(p, 'tài khoản') }}
 {% endblock %}

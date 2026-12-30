@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% from "_duong_dan.html" import duong_dan with context %}
 {% block title %}Bệnh án · {{ bn.ho_ten }}{% endblock %}
 {% block content %}
-<div class="tieu-de"><div><a href="{{ url_for('benh_an.danh_sach') }}">‹ Bệnh án</a>
+<div class="tieu-de"><div>{{ duong_dan([('Bệnh án', url_for('benh_an.danh_sach'))], bn.ho_ten) }}
 <h1>{{ bn.ho_ten }} <small>mã {{ bn.ma_bn }}</small></h1>
 <p>Sinh {{ bn.ngay_sinh.strftime('%d/%m/%Y') }} · {{ 'Nam' if bn.gioi_tinh == 'NAM' else 'Nữ' }}</p></div></div>
 <div class="hai-cot">
@@ -18,7 +19,7 @@
   </aside>
   <section class="rong mau"><h2>Lịch sử khám</h2>
     {% for k in lan %}
-    <article class="card mau">
+    <article class="card mau" id="lk-{{ k.ma_lan_kham }}">
       <div class="tieu-de"><b>{{ k.thoi_diem_kham.strftime('%d/%m/%Y %H:%M') }} · Lịch {{ k.ma_lh }} · {{ k.ten_bac_si }}</b>
       {% if user.ma_nv == k.ma_bac_si %}<a class="btn phu-btn nho" href="{{ url_for('benh_an.ke_don', ma_lan_kham=k.ma_lan_kham) }}">Lập đơn mới</a>{% endif %}</div>
       <p>{{ k.tom_tat }}</p>

@@ -1,12 +1,14 @@
 {% extends "base.html" %}
+{% from "_duong_dan.html" import duong_dan with context %}
 {% block title %}Ghi lần khám{% endblock %}
 {% block content %}
-<div class="tieu-de"><div><a href="{{ url_for('benh_an.danh_sach') }}">‹ Bệnh án</a>
+<div class="tieu-de"><div>{{ duong_dan([('Bệnh án', url_for('benh_an.danh_sach')), (lich.ho_ten, url_for('benh_an.chi_tiet', ma_bn=lich.ma_bn))], 'Ghi lần khám') }}
 <h1>Ghi lần khám · Lịch {{ lich.ma_lh }}</h1></div>
 <a class="btn phu-btn" href="{{ url_for('benh_an.chi_tiet', ma_bn=lich.ma_bn) }}">Xem bệnh án</a></div>
 <div class="card hang"><div><span class="phu">Bệnh nhân</span><div><b>{{ lich.ho_ten }}</b> · {{ lich.ma_bn }}</div></div>
 <div>{{ lich.thoi_gian_bd.strftime('%d/%m/%Y %H:%M') }}</div><div>{{ lich.ly_do_kham }}</div>
-<span class="bd bd-HOAN_THANH">Hoàn thành</span></div>
+<span class="bd bd-{{ lich.trang_thai }}">{{ 'Đã xác nhận' if lich.trang_thai == 'DA_XAC_NHAN' else 'Hoàn thành' }}</span></div>
+{% if lich.trang_thai == 'DA_XAC_NHAN' %}<p class="ghi-chu">Lưu lần khám sẽ chuyển lịch sang Hoàn thành, không đổi lại được.</p>{% endif %}
 {% if lich.ma_lan_kham %}
 <p class="canh-bao">Lần khám đã được ghi. Xem bệnh án để tra cứu.</p>
 {% else %}
@@ -17,8 +19,8 @@
   <section class="card mau"><h2>2. Chẩn đoán</h2>
   <label>Chẩn đoán chính (ICD-10)<select name="ma_icd10" required><option value="">Chọn mã</option>
   {% for i in icd %}<option value="{{ i.ma_icd10 }}" {{ 'selected' if f.get('ma_icd10') == i.ma_icd10 }}>{{ i.ma_icd10 }} · {{ i.mo_ta }}</option>{% endfor %}</select></label>
-  <label>Chẩn đoán phụ (có thể chọn nhiều)<select name="ma_icd10_phu" multiple size="5">
-  {% for i in icd %}<option value="{{ i.ma_icd10 }}" {{ 'selected' if i.ma_icd10 in f.getlist('ma_icd10_phu') }}>{{ i.ma_icd10 }} · {{ i.mo_ta }}</option>{% endfor %}</select></label></section>
+  <fieldset><legend class="phu">Chẩn đoán phụ (bấm để chọn hoặc bỏ chọn, có thể bỏ trống)</legend>
+  <div class="ds-chip">{% for i in icd %}<label><input type="checkbox" name="ma_icd10_phu" value="{{ i.ma_icd10 }}" {{ 'checked' if i.ma_icd10 in f.getlist('ma_icd10_phu') }}> {{ i.ma_icd10 }} · {{ i.mo_ta }}</label>{% endfor %}</div></fieldset></section>
   <section class="card mau"><h2>3. Đơn thuốc</h2><p class="phu">Có thể bỏ trống nếu chưa kê đơn. Thuốc có hoạt chất dị ứng sẽ bị CSDL từ chối.</p>
   <div id="dong-thuoc" class="mau"></div>
   <template id="mau-thuoc"><div class="luoi dong-thuoc">
@@ -34,5 +36,18 @@
   <p class="ghi-chu">Lưu lần khám, chẩn đoán và đơn trong cùng giao dịch. Sau khi lưu, nội dung không thể sửa trực tiếp.</p>
 </form>
 {% include "_dong_thuoc_script.html" %}
+<script>
+// Mã đã chọn làm chẩn đoán chính thì bỏ chọn và khóa ở danh sách chẩn đoán phụ.
+(() => {
+  const chinh = document.querySelector('select[name=ma_icd10]');
+  const loaiTru = () => document.querySelectorAll('input[name=ma_icd10_phu]').forEach(o => {
+    const trung = o.value === chinh.value;
+    if (trung) o.checked = false;
+    o.disabled = trung;
+  });
+  chinh.addEventListener('change', loaiTru);
+  loaiTru();
+})();
+</script>
 {% endif %}
 {% endblock %}

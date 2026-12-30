@@ -57,7 +57,8 @@ TO r_bac_si, r_le_tan;
 GRANT SELECT ON nhan_vien TO r_quan_tri_tai_khoan;
 
 -- ---------- Mảng B (BR-B08, BR-B10) ----------
--- Lễ tân thêm, sửa bệnh nhân và lịch hẹn; không xóa. Bác sĩ chỉ xem, và lập giấy chuyển.
+-- Lễ tân thêm, sửa bệnh nhân và lịch hẹn; không xóa. Bác sĩ chỉ xem, lập giấy chuyển và hoàn thành lịch của mình.
+GRANT EXECUTE ON FUNCTION hoan_thanh_lich_hen(INTEGER) TO r_bac_si;
 GRANT SELECT, INSERT, UPDATE ON benh_nhan, lich_hen TO r_le_tan;
 GRANT SELECT ON giay_chuyen_khoa, v_lich_hen_hom_nay TO r_le_tan;
 GRANT USAGE, SELECT ON SEQUENCE benh_nhan_ma_bn_seq, lich_hen_ma_lh_seq TO r_le_tan;

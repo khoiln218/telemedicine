@@ -16,7 +16,7 @@
   <div class="tile{{ ' can-lam' if d.so_khoa }}"><span class="nhan">Đang khóa</span><span class="so">{{ d.so_khoa }}</span>
     <span class="them">tài khoản</span></div>
   <div class="tile{{ ' can-lam' if d.chua_co }}"><span class="nhan">Nhân viên chưa có tài khoản</span><span class="so">{{ d.chua_co|length }}</span>
-    <span class="them">BR-B09</span></div>
+    </div>
 </div>
 
 <div class="hai-cot">
@@ -33,22 +33,20 @@
   </section>
 
   <section class="khoi hep">
-    <h2>Cần xử lý</h2>
-    {% for n in d.chua_co %}
-    <div class="card" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px">
-      <span><b>{{ n.ho_ten }}</b><span class="phu" style="display: block">{{ config_vai_tro[n.loai_nv][1] }} · chưa có tài khoản</span></span>
-      <a class="btn phu-btn nho" href="{{ url_for('tai_khoan.danh_sach') }}">Cấp</a>
-    </div>
-    {% endfor %}
-    {% for t in d.dang_khoa %}
-    <div class="card" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px">
-      <span><b>{{ t.ten_dang_nhap }}</b><span class="phu" style="display: block">{{ t.ho_ten or ('Bệnh nhân mã %s' % t.ma_bn) }} · đang khóa</span></span>
-      <form method="post" action="{{ url_for('tai_khoan.doi_trang_thai', ten=t.ten_dang_nhap) }}"><button class="phu-btn nho">Mở khóa</button></form>
-    </div>
-    {% endfor %}
-    {% if not d.chua_co and not d.dang_khoa %}
-    <div class="trong-rong">Không có việc cần xử lý: mọi nhân viên đã có tài khoản, không tài khoản nào đang khóa.</div>
-    {% endif %}
-    <p class="ghi-chu">Khóa có hiệu lực ngay cả khi người dùng đang đăng nhập (BR-B10).</p>
+    {% set so_viec = d.chua_co|length + d.so_khoa %}
+    <div class="khoi-dau"><h2>Cần xử lý</h2>{% if so_viec %}<span class="dem">{{ so_viec }}</span>{% endif %}</div>
+    {% if so_viec %}<ul class="ds-viec">
+    {% for n in d.chua_co %}<li>
+      <span class="anh" aria-hidden="true">{{ n.ho_ten.split()[-1][0] }}</span>
+      <div class="nd"><b>{{ n.ho_ten }}</b><span class="phu">{{ config_vai_tro[n.loai_nv][1] }} · chưa có tài khoản</span></div>
+      <a class="btn phu-btn nho" href="{{ url_for('tai_khoan.danh_sach') }}">Cấp</a></li>{% endfor %}
+    {% for t in d.dang_khoa %}<li class="gap">
+      <span class="anh" aria-hidden="true">{{ (t.ho_ten.split()[-1] if t.ho_ten else t.ten_dang_nhap)[0]|upper }}</span>
+      <div class="nd"><b>{{ t.ten_dang_nhap }}</b><span class="phu">{{ t.ho_ten or ('Bệnh nhân mã %s' % t.ma_bn) }} · đang khóa</span></div>
+      <form method="post" action="{{ url_for('tai_khoan.doi_trang_thai', ten=t.ten_dang_nhap) }}"><button class="phu-btn nho">Mở khóa</button></form></li>{% endfor %}
+    </ul>
+    {% if d.so_khoa > d.dang_khoa|length %}<p class="ghi-chu">Còn {{ d.so_khoa - d.dang_khoa|length }} tài khoản đang khóa ở trang <a href="{{ url_for('tai_khoan.danh_sach') }}">Tài khoản</a>.</p>{% endif %}
+    {% else %}<div class="trong-rong">Không có việc cần xử lý: mọi nhân viên đã có tài khoản, không tài khoản nào đang khóa.</div>{% endif %}
+    <p class="ghi-chu">Khóa có hiệu lực ngay cả khi người dùng đang đăng nhập.</p>
   </section>
 </div>

@@ -1,0 +1,15 @@
+{# Thanh phân trang; p là phan_trang.thong_tin(rows) #}
+{% macro phan_trang(p, don_vi) %}
+{% if p.so_trang > 1 or (p.trang > 1 and not p.tong) %}
+<nav class="phan-trang" aria-label="Phân trang">
+  <p class="phu">{% if p.tong %}{{ p.tu }}–{{ p.den }} trong {{ '{:,}'.format(p.tong).replace(',', '.') }} {{ don_vi }}{% else %}Trang này không có dữ liệu{% endif %}</p>
+  <ul>
+  {% if not p.tong %}<li><a href="{{ url_trang(1) }}">Về trang 1</a></li>{% else %}
+    <li>{% if p.trang > 1 %}<a href="{{ url_trang(p.trang - 1) }}">‹ Trước</a>{% else %}<span class="tat">‹ Trước</span>{% endif %}</li>
+    {% for n in p.day %}<li>{% if n is none %}<span class="tat">…</span>{% elif n == p.trang %}<span class="on" aria-current="page">{{ n }}</span>{% else %}<a href="{{ url_trang(n) }}">{{ n }}</a>{% endif %}</li>{% endfor %}
+    <li>{% if p.trang < p.so_trang %}<a href="{{ url_trang(p.trang + 1) }}">Sau ›</a>{% else %}<span class="tat">Sau ›</span>{% endif %}</li>
+  {% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endmacro %}

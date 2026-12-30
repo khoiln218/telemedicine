@@ -1,0 +1,8 @@
+{# Breadcrumb: cap là danh sách (nhãn, url) sau Trang chủ; hien_tai là trang đang xem #}
+{% macro duong_dan(cap, hien_tai) %}
+<nav class="duong-dan" aria-label="Đường dẫn"><ol>
+  <li><a href="{{ url_for('home') }}">Trang chủ</a></li>
+  {% for nhan, url in cap %}<li><a href="{{ url }}">{{ nhan }}</a></li>{% endfor %}
+  <li aria-current="page">{{ hien_tai }}</li>
+</ol></nav>
+{% endmacro %}

@@ -21,10 +21,10 @@
     </span>
   </div>
   {% if r.hinh_thuc == 'TU_XA' and r.link_phien %}<a class="btn" href="{{ r.link_phien }}" target="_blank" rel="noopener">Vào phiên khám</a>
-  {% else %}<p class="ghi-chu" style="flex: 1 1 220px">Muốn đổi, hủy lịch: gọi lễ tân.</p>{% endif %}
+  {% else %}<p class="ghi-chu" style="flex: 1 1 220px">Muốn đổi, hủy lịch: gọi lễ tân <a href="tel:{{ sdt_ho_tro()|replace(' ', '') }}" style="white-space: nowrap">{{ sdt_ho_tro() }}</a>.</p>{% endif %}
 </section>
 {% else %}
-<div class="trong-rong">Bạn chưa có lịch hẹn sắp tới. Liên hệ lễ tân để đặt lịch.</div>
+<div class="trong-rong">Bạn chưa có lịch hẹn sắp tới. Liên hệ lễ tân <a href="tel:{{ sdt_ho_tro()|replace(' ', '') }}" style="white-space: nowrap">{{ sdt_ho_tro() }}</a> để đặt lịch.</div>
 {% endif %}
 
 <div class="kpi">

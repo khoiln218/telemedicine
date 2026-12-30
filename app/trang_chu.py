@@ -4,7 +4,7 @@ Mọi truy vấn chạy trong phien_lam_viec, tức dưới role PostgreSQL củ
 mỗi dashboard chỉ đọc được bảng/view vai trò đó được cấp. Hiện cài mảng B: lễ tân, quản trị tài khoản,
 phần lịch hẹn của bệnh nhân; vai trò khác dùng trang chủ đơn giản cho tới khi mảng A, C bổ sung.
 """
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 
 import config
 
@@ -41,7 +41,14 @@ def le_tan(conn, ngay):
         " FROM lich_hen l JOIN benh_nhan bn USING (ma_bn) JOIN nhan_vien nv ON nv.ma_nv = l.ma_bac_si"
         " WHERE l.thoi_gian_bd::date = %(d)s AND l.thoi_gian_bd >= %(bg)s AND l.trang_thai IN ('DA_DAT', 'DA_XAC_NHAN')"
         " ORDER BY l.thoi_gian_bd, l.trang_thai, l.ma_lh LIMIT 5", {"d": ngay, "bg": bay_gio}).fetchall()
-    return {"so": so, "tong_o": tong_o, "con_trong": con_trong, "sap_toi": sap_toi,
+    # Đã xác nhận, hết giờ hẹn mà bác sĩ chưa lưu lần khám: lễ tân xử lý vắng mặt
+    qua_gio = conn.execute(
+        "SELECT l.ma_lh, l.thoi_gian_bd, l.thoi_gian_kt, l.trang_thai, bn.ma_bn, bn.ho_ten AS ten_bn, bn.sdt,"
+        "       nv.ho_ten AS ten_bac_si"
+        " FROM lich_hen l JOIN benh_nhan bn USING (ma_bn) JOIN nhan_vien nv ON nv.ma_nv = l.ma_bac_si"
+        " WHERE l.thoi_gian_bd::date = %(d)s AND l.thoi_gian_kt < %(bg)s AND l.trang_thai = 'DA_XAC_NHAN'"
+        " ORDER BY l.thoi_gian_bd, l.ma_lh", {"d": ngay, "bg": bay_gio}).fetchall()
+    return {"qua_gio": qua_gio, "so": so, "tong_o": tong_o, "con_trong": con_trong, "sap_toi": sap_toi,
             "bay_gio": bay_gio, "hom_nay": ngay == date.today()}
 
 
@@ -99,7 +106,39 @@ def du_lieu(conn, user, ngay):
         return bac_si(conn, user["ma_nv"], ngay)
     if vai_tro == "QUAN_TRI_DANH_MUC":
         return danh_muc(conn)
+    if vai_tro == "QUAN_TRI_NHAN_SU":
+        return nhan_su(conn, ngay)
     return None
+
+
+def nhan_su(conn, ngay):
+    thu_hai = ngay - timedelta(days=ngay.weekday())
+    toi, sau_toi = thu_hai + timedelta(days=7), thu_hai + timedelta(days=14)
+    so = conn.execute(
+        "SELECT count(*) AS nhan_vien,"
+        " count(*) FILTER (WHERE loai_nv = 'BAC_SI') AS bac_si,"
+        " count(*) FILTER (WHERE loai_nv = 'LE_TAN') AS le_tan,"
+        " count(*) FILTER (WHERE loai_nv LIKE 'QUAN_TRI%') AS quan_tri FROM nhan_vien").fetchone()
+    so.update(conn.execute(
+        "SELECT count(*) AS ca, count(DISTINCT ma_bac_si) AS bs_co_ca FROM ca_lam_viec"
+        " WHERE trang_thai = 'DA_XEP' AND thoi_gian_bd >= %s AND thoi_gian_bd < %s", (thu_hai, toi)).fetchone())
+    chua_co_ca = conn.execute(
+        "SELECT nv.ho_ten FROM bac_si b JOIN nhan_vien nv ON nv.ma_nv = b.ma_bac_si"
+        " WHERE NOT EXISTS (SELECT 1 FROM ca_lam_viec c WHERE c.ma_bac_si = b.ma_bac_si"
+        "   AND c.trang_thai = 'DA_XEP' AND c.thoi_gian_bd >= %s AND c.thoi_gian_bd < %s)"
+        " ORDER BY nv.ho_ten", (toi, sau_toi)).fetchall()
+    het_han = conn.execute(
+        "SELECT nv.ho_ten, b.ngay_het_han_cc FROM bac_si b JOIN nhan_vien nv ON nv.ma_nv = b.ma_bac_si"
+        " WHERE b.ngay_het_han_cc <= %s::date + 90 ORDER BY b.ngay_het_han_cc", (ngay,)).fetchall()
+    chuyen_khoa = conn.execute(
+        "SELECT COALESCE(ck.ten_chuyen_khoa, 'Đa khoa') AS ten, count(*) AS so FROM bac_si b"
+        " LEFT JOIN bac_si_chuyen_khoa bc USING (ma_bac_si) LEFT JOIN chuyen_khoa ck USING (ma_chuyen_khoa)"
+        " GROUP BY 1 ORDER BY 2 DESC, 1").fetchall()
+
+    def khoang(d):
+        return f"{d:%d/%m}–{d + timedelta(days=6):%d/%m}"
+    return {"so": so, "chua_co_ca": chua_co_ca, "het_han": het_han, "chuyen_khoa": chuyen_khoa,
+            "tuan": khoang(thu_hai), "tuan_toi": khoang(toi)}
 
 
 def bac_si(conn, ma_nv, ngay):

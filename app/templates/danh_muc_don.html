@@ -1,0 +1,25 @@
+{# Hoạt chất và mã ICD-10: danh sách một cột tên, form thêm/sửa bên cạnh #}
+{% extends "base.html" %}
+{% set icd = loai == 'icd10' %}
+{% set ten_muc = 'mã ICD-10' if icd else 'hoạt chất' %}
+{% set trang = 'danh_muc.' ~ loai %}
+{% block title %}Danh mục {{ ten_muc }}{% endblock %}
+{% block content %}
+<div class="tieu-de"><div><h1>Danh mục {{ ten_muc }} <small>{{ rows|length }} mục</small></h1></div>
+<form class="hang" action="{{ url_for(trang) }}"><label>Tìm <input name="q" value="{{ q }}" placeholder="{{ 'Mã hoặc mô tả' if icd else 'Tên hoạt chất' }}"></label><button class="phu-btn">Tìm</button></form></div>
+<div class="hai-cot">
+  <section class="khoi rong"><div class="card bang"><table>
+    <tr><th>Mã</th><th>{{ 'Mô tả' if icd else 'Tên hoạt chất' }}</th>{% if not icd %}<th>Số thuốc</th>{% endif %}<th></th></tr>
+    {% for r in rows %}<tr><td>{{ r.ma }}</td><td>{{ r.ten }}</td>{% if not icd %}<td>{{ r.so }}</td>{% endif %}
+    <td><a class="btn phu-btn nho" href="{{ url_for(trang, sua=r.ma) }}">Sửa</a></td></tr>
+    {% else %}<tr><td colspan="4" class="trong">Không tìm thấy {{ ten_muc }}.</td></tr>{% endfor %}
+  </table></div></section>
+  <form method="post" class="card mau hep"><h2>{{ 'Sửa' if dang else 'Thêm' }} {{ ten_muc }}</h2>
+    {% if icd and not dang %}<label>Mã <input name="ma" value="{{ f.ma }}" maxlength="10" required></label>{% endif %}
+    {% if icd and dang %}<p>Mã <b>{{ dang.ma }}</b></p>{% endif %}
+    <label>{{ 'Mô tả' if icd else 'Tên hoạt chất' }} <input name="ten" value="{{ f.ten or (dang.ten if dang else '') }}" maxlength="{{ 255 if icd else 150 }}" required></label>
+    <div class="nut"><button>{{ 'Lưu' if dang else 'Thêm' }}</button>{% if dang %}<a class="btn phu-btn" href="{{ url_for(trang) }}">Hủy bỏ</a>{% endif %}</div>
+    <p class="ghi-chu">Mục đã dùng trong hồ sơ không sửa được.</p>
+  </form>
+</div>
+{% endblock %}
