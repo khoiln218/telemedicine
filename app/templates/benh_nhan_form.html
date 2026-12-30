@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% from "_duong_dan.html" import duong_dan with context %}
 {% block title %}{{ 'Sửa' if bn else 'Thêm' }} bệnh nhân{% endblock %}
 {% block content %}
 <div class="tieu-de">
   <div>
-    <a href="{{ url_for('benh_nhan.chi_tiet', ma_bn=bn.ma_bn) if bn else url_for('benh_nhan.danh_sach') }}">‹ {{ bn.ho_ten if bn else 'Bệnh nhân' }}</a>
+    {{ duong_dan([('Bệnh nhân', url_for('benh_nhan.danh_sach'))] + ([(bn.ho_ten, url_for('benh_nhan.chi_tiet', ma_bn=bn.ma_bn))] if bn else []), 'Sửa thông tin' if bn else 'Thêm bệnh nhân') }}
     <h1>{% if bn %}Sửa bệnh nhân <small>mã {{ bn.ma_bn }}</small>{% else %}Thêm bệnh nhân{% endif %}</h1>
   </div>
 </div>

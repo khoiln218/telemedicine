@@ -22,6 +22,7 @@
       {% endif %}
     </div>
   </header>
+  <div class="mat-mang" id="mat-mang" role="status" hidden>Mất kết nối mạng. Dữ liệu chưa được gửi đi, đợi có mạng rồi hãy lưu.</div>
   <main class="{% block main_class %}{% endblock %}">
     {% for loai, m in get_flashed_messages(with_categories=true) %}
     <p class="{{ 'ok' if loai == 'ok' else 'flash' }}">{{ m }}</p>
@@ -29,6 +30,13 @@
     {% block content %}{% endblock %}
   </main>
   <script>
+    // Báo mất mạng; chặn gửi form khi đang mất mạng để không mất dữ liệu đã nhập
+    const matMang = document.getElementById("mat-mang");
+    const xemMang = () => { matMang.hidden = navigator.onLine; };
+    addEventListener("online", xemMang); addEventListener("offline", xemMang); xemMang();
+    document.addEventListener("submit", e => {
+      if (!navigator.onLine) { e.preventDefault(); matMang.scrollIntoView({ block: "nearest" }); }
+    }, true);
     // Bấm vào dòng có data-href thì mở trang đó; link, nút, ô nhập trong dòng giữ hành vi riêng
     document.addEventListener("click", e => {
       const dong = e.target.closest("tr[data-href]");

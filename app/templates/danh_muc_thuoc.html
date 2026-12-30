@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Danh mục thuốc{% endblock %}
+{% block content %}
+<div class="tieu-de"><div><h1>Danh mục thuốc <small>{{ rows|length }} thuốc</small></h1></div>
+<form class="hang"><label>Tìm <input name="q" value="{{ q }}" placeholder="Tên thuốc"></label><button class="phu-btn">Tìm</button><a class="btn" href="{{ url_for('danh_muc.them_thuoc') }}">+ Thêm thuốc</a></form></div>
+  <section class="khoi rong"><div class="card bang"><table>
+    <tr><th>Mã</th><th>Tên thuốc</th><th>Dạng bào chế</th><th>Hàm lượng</th><th>Thành phần</th><th></th></tr>
+    {% for r in rows %}<tr><td>{{ r.ma_thuoc }}</td><td><b>{{ r.ten_thuoc }}</b></td><td>{{ r.dang_bao_che }}</td><td>{{ r.ham_luong }}</td>
+    <td>{% if r.thanh_phan %}{{ r.thanh_phan }}{% else %}<span class="bd bd-HUY">Chưa khai báo</span>{% endif %}</td>
+    <td><a class="btn phu-btn nho" href="{{ url_for('danh_muc.thuoc_ct', ma_thuoc=r.ma_thuoc) }}">Sửa</a></td></tr>
+    {% else %}<tr><td colspan="6" class="trong">Không tìm thấy thuốc.</td></tr>{% endfor %}
+  </table></div></section>
+{% endblock %}

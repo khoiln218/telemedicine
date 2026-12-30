@@ -1,8 +1,10 @@
 {% extends "base.html" %}
+{% from "_phan_trang.html" import phan_trang with context %}
 {% block title %}Lịch hẹn{% endblock %}
 {% block content %}
 {% if user.vai_tro == 'BENH_NHAN' %}
-<h1>Lịch hẹn của tôi</h1>
+<div class="tieu-de"><div><h1>Lịch hẹn của tôi</h1>
+<p class="ghi-chu">Đặt, đổi lịch qua lễ tân <a href="tel:{{ sdt_ho_tro()|replace(' ', '') }}" style="white-space: nowrap">{{ sdt_ho_tro() }}</a>.</p></div></div>
 {% if sap_toi %}
 <section class="card sap-toi">
   <div>
@@ -34,13 +36,13 @@
     {% endfor %}
   </table>
 </div>
-<p class="ghi-chu">Đặt, đổi lịch qua lễ tân.</p>
+{{ phan_trang(p, 'lịch hẹn') }}
 
 {% else %}
 <div class="tieu-de">
   <div>
     <h1>Lịch hẹn</h1>
-    <p class="ghi-chu">{{ thu }}, {{ ngay.strftime('%d/%m/%Y') }} · {{ rows|length }} lịch hẹn</p>
+    <p class="ghi-chu">{{ thu }}, {{ ngay.strftime('%d/%m/%Y') }} · {{ p.tong }} lịch hẹn</p>
   </div>
   <form method="get" class="hang">
     <label>Ngày <input type="date" name="ngay" value="{{ ngay.isoformat() }}"></label>
@@ -62,7 +64,7 @@
 <div class="card bang">
   <table style="min-width: {{ 1080 if user.vai_tro == 'LE_TAN' else 800 }}px">
     <tr><th>Mã</th><th>Giờ</th><th>Bệnh nhân</th><th>Bác sĩ</th><th>Hình thức</th><th>Trạng thái</th>
-        {% if user.vai_tro == 'LE_TAN' %}<th>Thao tác</th>{% endif %}</tr>
+        <th>Thao tác</th></tr>
     {% for r in rows %}
     <tr{% if r.url %} data-href="{{ r.url }}"{% endif %}>
       <td>{% if r.url %}<a href="{{ r.url }}">{{ r.ma_lh }}</a>{% else %}{{ r.ma_lh }}{% endif %}</td>
@@ -83,6 +85,12 @@
         </div>
         {% else %}<span class="phu">—</span>{% endif %}
       </td>
+      {% else %}
+      <td>
+        {% if r.nut_kham %}<a class="btn nho" href="{{ r.url }}">{{ r.nut_kham }}</a>
+        {% elif r.da_ghi %}<span class="bd bd-HOAN_THANH">Đã ghi</span>
+        {% else %}<span class="phu">—</span>{% endif %}
+      </td>
       {% endif %}
     </tr>
     {% else %}
@@ -90,8 +98,9 @@
     {% endfor %}
   </table>
 </div>
+{{ phan_trang(p, 'lịch hẹn') }}
 {% if user.vai_tro == 'LE_TAN' %}
-<p class="ghi-chu">Lễ tân xác nhận; bác sĩ khám xong thì lịch chuyển Hoàn thành (BR-B05, BR-B08). Hủy, Vắng mặt không đổi lại được.</p>
+<p class="ghi-chu">Lễ tân xác nhận; bác sĩ khám xong thì lịch chuyển Hoàn thành. Hủy, Vắng mặt không đổi lại được.</p>
 {% endif %}
 {% endif %}
 {% endblock %}

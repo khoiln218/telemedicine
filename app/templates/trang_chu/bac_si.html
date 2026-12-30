@@ -8,14 +8,15 @@
 </div>
 <div class="hai-cot">
   <section class="khoi rong"><div class="khoi-dau"><h2>Lịch của tôi trong ngày</h2><a href="{{ url_for('benh_an.danh_sach') }}">Bệnh án ›</a></div>
-  <div class="card bang"><table><tr><th>Giờ</th><th>Bệnh nhân</th><th>Trạng thái</th><th></th></tr>
-  {% for l in d.lich %}<tr><td>{{ l.thoi_gian_bd.strftime('%H:%M') }}</td>
+  <div class="card bang"><table><tr><th>Mã lịch</th><th>Giờ</th><th>Bệnh nhân</th><th>Trạng thái</th><th>Thao tác</th></tr>
+  {% for l in d.lich %}<tr><td>{{ l.ma_lh }}</td><td>{{ l.thoi_gian_bd.strftime('%H:%M') }}</td>
   <td><a href="{{ url_for('benh_an.chi_tiet', ma_bn=l.ma_bn) }}">{{ l.ho_ten }}</a><div class="phu">{{ l.ly_do_kham }}</div></td>
   <td><span class="bd bd-{{ l.trang_thai }}">{{ TRANG_THAI[l.trang_thai] }}</span></td>
   <td>{% if l.trang_thai in ('DA_XAC_NHAN', 'HOAN_THANH') and not l.ma_lan_kham %}
   <a class="btn nho" href="{{ url_for('benh_an.kham', ma_lh=l.ma_lh) }}">{{ 'Khám' if l.trang_thai == 'DA_XAC_NHAN' else 'Ghi lần khám' }}</a>
-  {% elif l.ma_lan_kham %}<span class="bd bd-HOAN_THANH">Đã ghi</span>{% endif %}</td></tr>
-  {% else %}<tr><td colspan="4" class="trong">Không có lịch trong ngày.</td></tr>{% endfor %}</table></div></section>
+  {% elif l.ma_lan_kham %}<span class="bd bd-HOAN_THANH">Đã ghi</span>
+  {% else %}<span class="phu">—</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="trong">Không có lịch trong ngày.</td></tr>{% endfor %}</table></div></section>
   <section class="khoi hep"><h2>Ca làm việc tuần</h2><div class="card bang"><table>
   <tr><th>Ngày</th><th>Ca</th></tr>{% for c in d.ca %}<tr><td>{{ c.thoi_gian_bd.strftime('%d/%m') }}</td>
   <td>{{ c.thoi_gian_bd.strftime('%H:%M') }}–{{ c.thoi_gian_kt.strftime('%H:%M') }}</td></tr>

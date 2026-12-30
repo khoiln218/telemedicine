@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_phan_trang.html" import phan_trang with context %}
 {% block title %}Bệnh án{% endblock %}
 {% block content %}
 <div class="tieu-de"><div><h1>Bệnh án</h1><p>Lịch đã hoàn thành của bác sĩ đang đăng nhập.</p></div></div>
@@ -11,9 +12,5 @@
     {% else %}<a class="btn nho" href="{{ url_for('benh_an.kham', ma_lh=l.ma_lh) }}">Ghi lần khám</a>{% endif %}</td></tr>
   {% else %}<tr><td colspan="5" class="trong">Chưa có lịch hoàn thành.</td></tr>{% endfor %}</tbody></table>
 </div>
-<div class="nut">
-  {% if trang > 1 %}<a class="btn phu-btn" href="{{ url_for('benh_an.danh_sach', trang=trang-1) }}">Trang trước</a>{% endif %}
-  <span>Trang {{ trang }}</span>
-  {% if co_trang_sau %}<a class="btn phu-btn" href="{{ url_for('benh_an.danh_sach', trang=trang+1) }}">Trang sau</a>{% endif %}
-</div>
+{{ phan_trang(p, 'lịch') }}
 {% endblock %}

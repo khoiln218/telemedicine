@@ -6,6 +6,7 @@
 {% elif user.vai_tro == 'BENH_NHAN' %}{% include "trang_chu/benh_nhan.html" %}
 {% elif user.vai_tro == 'BAC_SI' %}{% include "trang_chu/bac_si.html" %}
 {% elif user.vai_tro == 'QUAN_TRI_DANH_MUC' %}{% include "trang_chu/quan_tri_danh_muc.html" %}
+{% elif user.vai_tro == 'QUAN_TRI_NHAN_SU' %}{% include "trang_chu/quan_tri_nhan_su.html" %}
 {% else %}
 {# Vai trò mảng A, C: trang chủ đơn giản cho tới khi T48, T50 bổ sung dashboard (thiết kế: docs/8_giao-dien/trang-chu/) #}
 <div class="tieu-de">
@@ -18,5 +19,4 @@
   {% for m in menu if m.url != url_for('home') %}<a href="{{ m.url }}"><b>{{ m.nhan }}</b></a>{% endfor %}
 </div>
 {% endif %}
-<p class="nguon">Truy vấn trang này chạy dưới role PostgreSQL <code>{{ role_db }}</code>.</p>
 {% endblock %}

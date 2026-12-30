@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_phan_trang.html" import phan_trang with context %}
 {% block title %}Bệnh nhân{% endblock %}
 {% block content %}
 <div class="tieu-de">
@@ -24,5 +25,5 @@
     {% endfor %}
   </table>
 </div>
-{% if rows|length == 100 %}<p class="ghi-chu">Hiện 100 bệnh nhân mới nhất; nhập họ tên hoặc SĐT để tìm.</p>{% endif %}
+{{ phan_trang(p, 'bệnh nhân') }}
 {% endblock %}

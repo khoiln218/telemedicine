@@ -4,6 +4,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, s
 
 import auth
 import db
+import phan_trang
 
 bp = Blueprint("benh_an", __name__, url_prefix="/benh-an")
 
@@ -49,18 +50,14 @@ def _doc_dong_thuoc(f):
 @auth.can_vai_tro("BAC_SI")
 def danh_sach():
     user = session["user"]
-    trang = request.args.get("trang", 1, type=int)
-    trang = max(1, trang)
-    so_moi_trang = 50
     with db.phien_lam_viec(user) as conn:
         rows = conn.execute(
-            "SELECT l.ma_lh, l.ma_bn, l.thoi_gian_bd, l.ly_do_kham, bn.ho_ten, k.ma_lan_kham"
+            "SELECT l.ma_lh, l.ma_bn, l.thoi_gian_bd, l.ly_do_kham, bn.ho_ten, k.ma_lan_kham, count(*) OVER() AS tong"
             " FROM lich_hen l JOIN benh_nhan bn USING (ma_bn) LEFT JOIN lan_kham k USING (ma_lh)"
             " WHERE l.ma_bac_si = %s AND l.trang_thai = 'HOAN_THANH'"
             " ORDER BY (k.ma_lan_kham IS NOT NULL), l.thoi_gian_bd DESC, l.ma_lh DESC"
-            " LIMIT %s OFFSET %s", (user["ma_nv"], so_moi_trang + 1, (trang - 1) * so_moi_trang)).fetchall()
-    return render_template("benh_an_ds.html", rows=rows[:so_moi_trang], trang=trang,
-                           co_trang_sau=len(rows) > so_moi_trang)
+            " LIMIT %s OFFSET %s", (user["ma_nv"], *phan_trang.gioi_han())).fetchall()
+    return render_template("benh_an_ds.html", rows=rows, p=phan_trang.thong_tin(rows))
 
 
 def _lich_su(conn, ma_bn):
@@ -180,7 +177,8 @@ def ke_don(ma_lan_kham):
     user = session["user"]
     with db.phien_lam_viec(user) as conn:
         k = conn.execute(
-            "SELECT k.*, l.ma_bn FROM lan_kham k JOIN lich_hen l USING (ma_lh)"
+            "SELECT k.*, l.ma_bn, bn.ho_ten FROM lan_kham k JOIN lich_hen l USING (ma_lh)"
+            " JOIN benh_nhan bn USING (ma_bn)"
             " WHERE k.ma_lan_kham = %s AND l.ma_bac_si = %s",
             (ma_lan_kham, user["ma_nv"])).fetchone()
         if not k:

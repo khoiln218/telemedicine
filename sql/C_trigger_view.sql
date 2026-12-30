@@ -153,31 +153,31 @@ CREATE TRIGGER trg_c_chi_tiet_khong_truncate
 -- Cho phép quản trị danh mục sửa mục chưa được dùng; đóng băng mục đã được hồ sơ tham chiếu.
 CREATE OR REPLACE FUNCTION fn_c_bao_toan_danh_muc() RETURNS trigger AS $$
 BEGIN
-    IF TG_TABLE_NAME = 'thuoc' AND EXISTS (
-        SELECT 1 FROM chi_tiet_don_thuoc WHERE ma_thuoc = OLD.ma_thuoc
-    ) THEN
-        RAISE EXCEPTION 'T05: không sửa thuốc đã xuất hiện trong đơn; hãy tạo mục danh mục mới'
-            USING ERRCODE = 'check_violation';
-    ELSIF TG_TABLE_NAME = 'hoat_chat' AND (
-        EXISTS (
+    -- IF lồng nhau: PL/pgSQL tính cả biểu thức, không được tham chiếu cột OLD của bảng khác.
+    IF TG_TABLE_NAME = 'thuoc' THEN
+        IF EXISTS (SELECT 1 FROM chi_tiet_don_thuoc WHERE ma_thuoc = OLD.ma_thuoc) THEN
+            RAISE EXCEPTION 'T05: không sửa thuốc đã xuất hiện trong đơn; hãy tạo mục danh mục mới'
+                USING ERRCODE = 'check_violation';
+        END IF;
+    ELSIF TG_TABLE_NAME = 'hoat_chat' THEN
+        IF EXISTS (
             SELECT 1 FROM thuoc_hoat_chat th
             JOIN chi_tiet_don_thuoc ct ON ct.ma_thuoc = th.ma_thuoc
              WHERE th.ma_hoat_chat = OLD.ma_hoat_chat
-        )
-        OR EXISTS (SELECT 1 FROM di_ung WHERE ma_hoat_chat = OLD.ma_hoat_chat)
-    ) THEN
-        RAISE EXCEPTION 'T05: không sửa hoạt chất đã được hồ sơ tham chiếu; hãy tạo mục danh mục mới'
-            USING ERRCODE = 'check_violation';
-    ELSIF TG_TABLE_NAME = 'ma_icd10' AND EXISTS (
-        SELECT 1 FROM chan_doan WHERE ma_icd10 = OLD.ma_icd10
-    ) THEN
-        RAISE EXCEPTION 'T05: không sửa mã ICD-10 đã được chẩn đoán tham chiếu'
-            USING ERRCODE = 'check_violation';
-    ELSIF TG_TABLE_NAME = 'thuoc_hoat_chat' AND EXISTS (
-        SELECT 1 FROM chi_tiet_don_thuoc WHERE ma_thuoc = OLD.ma_thuoc
-    ) THEN
-        RAISE EXCEPTION 'T05: không sửa thành phần thuốc đã xuất hiện trong đơn'
-            USING ERRCODE = 'check_violation';
+        ) OR EXISTS (SELECT 1 FROM di_ung WHERE ma_hoat_chat = OLD.ma_hoat_chat) THEN
+            RAISE EXCEPTION 'T05: không sửa hoạt chất đã được hồ sơ tham chiếu; hãy tạo mục danh mục mới'
+                USING ERRCODE = 'check_violation';
+        END IF;
+    ELSIF TG_TABLE_NAME = 'ma_icd10' THEN
+        IF EXISTS (SELECT 1 FROM chan_doan WHERE ma_icd10 = OLD.ma_icd10) THEN
+            RAISE EXCEPTION 'T05: không sửa mã ICD-10 đã được chẩn đoán tham chiếu'
+                USING ERRCODE = 'check_violation';
+        END IF;
+    ELSIF TG_TABLE_NAME = 'thuoc_hoat_chat' THEN
+        IF EXISTS (SELECT 1 FROM chi_tiet_don_thuoc WHERE ma_thuoc = OLD.ma_thuoc) THEN
+            RAISE EXCEPTION 'T05: không sửa thành phần thuốc đã xuất hiện trong đơn'
+                USING ERRCODE = 'check_violation';
+        END IF;
     END IF;
     RETURN NEW;
 END;

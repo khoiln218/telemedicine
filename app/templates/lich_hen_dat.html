@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% from "_duong_dan.html" import duong_dan with context %}
 {% block title %}{{ 'Sửa' if sua else 'Đặt' }} lịch hẹn{% endblock %}
 {% block content %}
 <div class="tieu-de">
   <div>
-    <a href="{{ url_for('lich_hen.danh_sach', ngay=f.bd[:10] if f.bd else None) }}">‹ Lịch hẹn</a>
+    {{ duong_dan([('Lịch hẹn', url_for('lich_hen.danh_sach', ngay=f.bd[:10] if f.bd else None))], 'Sửa lịch ' ~ sua.ma_lh if sua else 'Đặt lịch') }}
     <h1>{% if sua %}Sửa lịch hẹn {{ sua.ma_lh }} <span class="bd bd-{{ sua.trang_thai }}">{{ TRANG_THAI[sua.trang_thai] }}</span>{% else %}Đặt lịch hẹn{% endif %}</h1>
   </div>
 </div>
@@ -20,27 +21,31 @@
   <form method="post" class="card mau rong">
     <fieldset>
       <legend>Bệnh nhân</legend>
-      <div class="luoi">
-        {% if not sua %}
-        <label>SĐT bệnh nhân
-          <input name="sdt" id="sdt" value="{{ f.sdt or '' }}" pattern="0[0-9]{9}" list="ds-bn" autocomplete="off"
-                 placeholder="Gõ SĐT hoặc họ tên để tìm" title="Số điện thoại 10 chữ số, bắt đầu bằng 0" required>
-          <datalist id="ds-bn"></datalist>
-        </label>
-        {% endif %}
-        {% if bn %}
-        <div class="chip-bn" id="chip-bn"><b>{{ bn.ho_ten }}</b><span class="phu">mã {{ bn.ma_bn }} · {{ 'nam' if bn.gioi_tinh == 'NAM' else 'nữ' }} · {{ bn.ngay_sinh.year }} · {{ bn.sdt }}</span></div>
-        {% elif f.sdt %}
-        <div class="chip-bn phu" id="chip-bn">Chưa có bệnh nhân với SĐT này · <a href="{{ url_for('benh_nhan.them') }}">Thêm bệnh nhân</a></div>
+      {% if bn %}
+      <div class="the-bn" id="the-bn">
+        <span class="anh" aria-hidden="true">{{ bn.ho_ten.split()[-1][0] }}</span>
+        <div class="tt-bn"><b>{{ bn.ho_ten }}</b>
+          <span class="phu">Mã {{ bn.ma_bn }} · {{ 'Nam' if bn.gioi_tinh == 'NAM' else 'Nữ' }} · sinh {{ bn.ngay_sinh.year }} · {{ bn.sdt }}</span></div>
+        {% if not sua %}<button type="button" class="phu-btn nho" id="doi-bn">Đổi bệnh nhân</button>{% endif %}
+      </div>
+      {% endif %}
+      {% if not sua %}
+      <div class="tim-bn" id="tim-bn" {{ 'hidden' if bn }}>
+        <input aria-label="Tìm bệnh nhân" name="sdt" id="sdt" value="{{ f.sdt or '' }}" pattern="0[0-9]{9}" autocomplete="off"
+                 placeholder="Tìm theo SĐT hoặc họ tên" title="Chọn bệnh nhân trong gợi ý hoặc nhập đủ SĐT 10 chữ số, bắt đầu bằng 0" required>
+        <div class="goi-y" id="goi-y" aria-live="polite" hidden></div>
+        {% if f.sdt and not bn %}
+        <p class="ghi-chu" id="khong-co">Chưa có bệnh nhân với SĐT này · <a href="{{ url_for('benh_nhan.them') }}">Thêm bệnh nhân</a></p>
         {% endif %}
       </div>
+      {% endif %}
     </fieldset>
 
     <fieldset>
       <legend>Bác sĩ và thời gian</legend>
       <label>Bác sĩ
         <select name="ma_bac_si" id="bs" required>
-          <option value="">— Chọn bác sĩ —</option>
+          <option value="" hidden>Chọn bác sĩ khám</option>
           {% for b in bac_si %}
           <option value="{{ b.ma_nv }}" data-ck="{{ b.ma_chuyen_khoa or '' }}" data-ten-ck="{{ b.chuyen_khoa }}" data-phong="{{ b.phong_quen or '' }}"
                   {{ 'selected' if f.ma_bac_si == b.ma_nv|string }}>{{ b.ho_ten }} – {{ b.chuyen_khoa }}</option>
@@ -72,14 +77,14 @@
         </label>
         <label class="tt">Phòng khám
           <select name="phong" id="phong">
-            <option value="">— Chọn phòng —</option>
+            <option value="" hidden>Chọn phòng khám</option>
             {% for p in phong %}<option {{ 'selected' if f.phong == p }}>{{ p }}</option>{% endfor %}
             {% if f.phong and f.phong not in phong %}<option selected>{{ f.phong }}</option>{% endif %}
           </select>
         </label>
         <label class="tx">Nền tảng
           <select name="nen_tang">
-            <option value="">— Chọn nền tảng —</option>
+            <option value="" hidden>Chọn nền tảng gọi video</option>
             {% for n in NEN_TANG %}<option {{ 'selected' if f.nen_tang == n }}>{{ n }}</option>{% endfor %}
             {% if f.nen_tang and f.nen_tang not in NEN_TANG %}<option selected>{{ f.nen_tang }}</option>{% endif %}
           </select>
@@ -99,7 +104,7 @@
       <label>Giấy chuyển chuyên khoa
         <select name="ma_giay" id="giay" data-tai-kham="{{ tai_kham|join(',') }}">
           {% if giay is none %}
-          <option value="">Nhập SĐT bệnh nhân để xem giấy chuyển</option>
+          <option value="">Chọn bệnh nhân để xem giấy chuyển</option>
           {% else %}
           <option value="">Không dùng giấy</option>
           {% for g in giay %}
@@ -113,7 +118,7 @@
       <p class="ghi-chu" id="giay-ghi">
         {% if giay is none %}Danh sách giấy hiện sau khi có bệnh nhân.
         {% elif not giay %}Bệnh nhân không có giấy chuyển còn hạn, chưa dùng; bác sĩ đa khoa lập giấy ở trang bệnh nhân.
-        {% else %}Chỉ liệt kê giấy còn hạn, chưa gắn lịch nào (BR-B03).{% endif %}
+        {% else %}Chỉ liệt kê giấy còn hạn, chưa gắn lịch nào.{% endif %}
       </p>
     </fieldset>
 
@@ -164,7 +169,7 @@
     if (taiKham.includes(ck)) {
       ghi.textContent = `Tái khám ${bacSi().tenCk}: không cần giấy.`;
     } else {
-      ghi.textContent = `Khám ${bacSi().tenCk} lần đầu: cần giấy đúng chuyên khoa (BR-B03).`;
+      ghi.textContent = `Khám ${bacSi().tenCk} lần đầu: cần giấy đúng chuyên khoa.`;
       const dung = [...giay.options].find(x => x.dataset.ck === ck);
       if (!giay.value && dung) giay.value = dung.value;
     }
@@ -228,31 +233,73 @@
   });
   if (sdt) {
     // Gợi ý bệnh nhân theo SĐT hoặc họ tên; chọn một gợi ý (hoặc gõ đủ SĐT có trong gợi ý) thì tải lại form
-    const ds = $('ds-bn'), daBiet = new Set(), chip = $('chip-bn'), sdtCu = sdt.value.trim();
+    const ds = $('goi-y'), daBiet = new Set(), the = $('the-bn'), tim = $('tim-bn'), sdtCu = sdt.value.trim();
     const ghiGoc = $('giay-ghi').textContent;   // ghi chú server viết theo bệnh nhân đang hiện
     let hen, lan = 0;
-    function theoBenhNhan() {   // ô SĐT khác bệnh nhân đang hiện: ẩn thông tin, khóa giấy chuyển; gõ lại đúng thì hiện lại
+    const dongGoiY = () => { ds.hidden = true; ds.replaceChildren(); };
+    const chonBn = so => { sdt.value = so; dongGoiY(); taiLai(); };
+    function theoBenhNhan() {   // ô SĐT khác bệnh nhân đang hiện: khóa giấy chuyển; gõ lại đúng thì mở lại
       const khop = sdtCu !== '' && sdt.value.trim() === sdtCu;
       benhNhanKhop = khop;
-      if (chip) chip.hidden = !khop;
       if (khop) { $('giay-ghi').textContent = ghiGoc; locGiay(); return true; }
       giay.value = ''; giay.disabled = true;
       $('giay-ghi').textContent = 'Danh sách giấy hiện sau khi có bệnh nhân.';
       return false;
     }
+    const the_ = (ten, lop, chu) => { const e = document.createElement(ten); if (lop) e.className = lop; if (chu) e.textContent = chu; return e; };
+    function toDam(chu, q) {   // tô đậm phần trùng với từ đang gõ
+      const e = the_('span'), i = chu.toLowerCase().indexOf(q.toLowerCase());
+      if (i < 0) e.textContent = chu;
+      else e.append(chu.slice(0, i), the_('mark', '', chu.slice(i, i + q.length)), chu.slice(i + q.length));
+      return e;
+    }
+    function hienGoiY(kq, q) {
+      const dau = the_('p', 'dau phu', kq.length ? (kq.length === 10 ? '10 kết quả đầu, gõ thêm để thu hẹp' : kq.length + ' bệnh nhân') : 'Không tìm thấy bệnh nhân');
+      const cuoi = the_('a', 'cuoi', '+ Thêm bệnh nhân mới');
+      cuoi.href = '{{ url_for("benh_nhan.them") }}';
+      ds.replaceChildren(dau, ...kq.map(b => {
+        daBiet.add(b.sdt);
+        const [hoTen, nam] = b.nhan.split(' · '), nut = the_('button'), tt = the_('span', 'tt'), ten = the_('b');
+        nut.type = 'button';
+        ten.append(toDam(hoTen, q));
+        tt.append(ten, the_('span', 'phu', 'Sinh ' + nam));
+        const so = toDam(b.sdt, b.sdt.startsWith(q) ? q : '\u0000'); so.className = 'so';
+        nut.append(the_('span', 'anh', hoTen.trim().split(' ').pop()[0]), tt, so);
+        nut.onclick = () => chonBn(b.sdt);
+        return nut;
+      }), cuoi);
+      ds.hidden = false;
+    }
+    ds.addEventListener('keydown', e => {   // mũi tên lên, xuống giữa các gợi ý
+      const nut = [...ds.querySelectorAll('button')], i = nut.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown' && i >= 0) { e.preventDefault(); nut[Math.min(i + 1, nut.length - 1)].focus(); }
+      if (e.key === 'ArrowUp' && i >= 0) { e.preventDefault(); (nut[i - 1] || sdt).focus(); }
+      if (e.key === 'Escape') { sdt.focus(); dongGoiY(); }
+    });
     sdt.addEventListener('input', () => {
-      if (theoBenhNhan()) return;
+      const khongCo = $('khong-co');
+      if (khongCo) khongCo.hidden = true;
+      if (theoBenhNhan()) return dongGoiY();
       if (sdt.checkValidity() && daBiet.has(sdt.value)) return taiLai();
       clearTimeout(hen);
+      const so = ++lan;
       hen = setTimeout(async () => {
-        const q = sdt.value.trim(), so = ++lan;
-        if (q.length < 2) return ds.replaceChildren();
+        const q = sdt.value.trim();
+        if (q.length < 2) return dongGoiY();
         const kq = await (await fetch('{{ url_for("benh_nhan.goi_y") }}?q=' + encodeURIComponent(q))).json();
-        if (so !== lan) return;   // bỏ kết quả cũ về muộn
-        ds.replaceChildren(...kq.map(b => { daBiet.add(b.sdt); return new Option(b.nhan, b.sdt); }));
+        if (so === lan) hienGoiY(kq, q);   // bỏ kết quả cũ về muộn
       }, 200);
     });
+    sdt.addEventListener('keydown', e => {   // Enter chọn gợi ý đầu tiên, không gửi cả form
+      const dau = ds.querySelector('button');
+      if (e.key === 'Enter' && dau) { e.preventDefault(); dau.click(); }
+      if (e.key === 'ArrowDown' && dau) { e.preventDefault(); dau.focus(); }
+      if (e.key === 'Escape') dongGoiY();
+    });
     sdt.onchange = () => { if (sdt.checkValidity() && sdt.value.trim() !== sdtCu) taiLai(); };
+    $('doi-bn')?.addEventListener('click', () => {
+      the.hidden = true; tim.hidden = false; sdt.value = ''; theoBenhNhan(); sdt.focus();
+    });
   }
   doi(); locGiay();
   {% if not f.phi %}macDinh();{% endif %}

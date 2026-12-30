@@ -1,0 +1,30 @@
+<div class="tieu-de"><div><h1>Xin chào, {{ user.ten_dang_nhap }}</h1>
+<p class="ghi-chu">{{ thu }}, {{ ngay.strftime('%d/%m/%Y') }} · Quản trị nhân sự</p></div></div>
+<div class="kpi">
+  <div class="tile"><span class="nhan">Nhân viên</span><span class="so">{{ d.so.nhan_vien }}</span><span class="them">{{ d.so.bac_si }} bác sĩ · {{ d.so.le_tan }} lễ tân · {{ d.so.quan_tri }} quản trị</span></div>
+  <div class="tile"><span class="nhan">Ca tuần này</span><span class="so">{{ d.so.ca }}</span><span class="them">{{ d.tuan }} · {{ d.so.bs_co_ca }} bác sĩ có ca</span></div>
+  <div class="tile{{ ' can-lam' if d.chua_co_ca }}"><span class="nhan">Chưa có ca tuần tới</span><span class="so">{{ d.chua_co_ca|length }}</span><span class="them">bác sĩ, tuần {{ d.tuan_toi }}</span></div>
+  <div class="tile{{ ' can-lam' if d.het_han }}"><span class="nhan">Chứng chỉ hết hạn trong 90 ngày</span><span class="so">{{ d.het_han|length }}</span><span class="them">gồm cả đã hết hạn</span></div>
+</div>
+<div class="hai-cot">
+  <section class="khoi rong"><div class="khoi-dau"><h2>Bác sĩ theo chuyên khoa</h2><span class="phu">{{ d.so.bac_si }} bác sĩ</span></div>
+    <div class="card"><div class="meter">
+    {% for c in d.chuyen_khoa %}<div class="ten">{{ c.ten }}</div><div class="gt">{{ c.so }}</div>
+    <div class="ray" role="img" aria-label="{{ c.ten }}: {{ c.so }}"><i style="width: {{ (100 * c.so / d.chuyen_khoa[0].so)|round|int }}%"></i></div>
+    {% else %}<p class="phu">Chưa có bác sĩ.</p>{% endfor %}
+    </div></div></section>
+  <section class="khoi hep">
+    {% set so_viec = d.het_han|length + d.chua_co_ca|length %}
+    <div class="khoi-dau"><h2>Cần xử lý</h2>{% if so_viec %}<span class="dem">{{ so_viec }}</span>{% endif %}</div>
+    {% if so_viec %}<ul class="ds-viec">
+    {% for b in d.het_han %}<li class="gap">
+      <span class="anh" aria-hidden="true">{{ b.ho_ten.split()[-1][0] }}</span>
+      <div class="nd"><b>{{ b.ho_ten }}</b><span class="phu">Hạn chứng chỉ {{ b.ngay_het_han_cc.strftime('%d/%m/%Y') }}</span></div>
+      <span class="bd bd-HUY">{{ 'Đã hết hạn' if b.ngay_het_han_cc < ngay else 'Sắp hết hạn' }}</span></li>{% endfor %}
+    {% for b in d.chua_co_ca %}<li>
+      <span class="anh" aria-hidden="true">{{ b.ho_ten.split()[-1][0] }}</span>
+      <div class="nd"><b>{{ b.ho_ten }}</b><span class="phu">Tuần {{ d.tuan_toi }}</span></div>
+      <span class="bd nhan-ca">Chưa có ca</span></li>{% endfor %}
+    </ul>{% else %}<div class="trong-rong">Không có việc cần xử lý.</div>{% endif %}
+  </section>
+</div>

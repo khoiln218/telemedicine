@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_duong_dan.html" import duong_dan with context %}
+{% block title %}Thêm thuốc{% endblock %}
+{% block content %}
+<div class="tieu-de"><div>{{ duong_dan([('Danh mục thuốc', url_for('danh_muc.thuoc'))], 'Thêm thuốc') }}
+<h1>Thêm thuốc</h1></div></div>
+  <form method="post" class="card mau" style="max-width: 720px">
+    <label>Tên thuốc <input name="ten_thuoc" value="{{ f.ten_thuoc }}" maxlength="150" required></label>
+    <label>Dạng bào chế <input name="dang_bao_che" value="{{ f.dang_bao_che }}" maxlength="80" required></label>
+    <label>Hàm lượng <input name="ham_luong" value="{{ f.ham_luong }}" maxlength="80" required></label>
+    <fieldset><legend>Thành phần</legend>
+      <div id="ds-tp" class="mau">
+      {% for hc, hl in dong %}<div class="dong-tp">
+        <label>Hoạt chất <select name="ma_hoat_chat" required><option value="">Chọn hoạt chất</option>
+          {% for h in hoat_chat %}<option value="{{ h.ma_hoat_chat }}" {{ 'selected' if hc == h.ma_hoat_chat|string }}>{{ h.ten_hoat_chat }}</option>{% endfor %}</select></label>
+        <label>Hàm lượng <input name="ham_luong_hc" value="{{ hl }}" maxlength="80" required></label>
+        <button type="button" class="phu-btn nho bo-tp">Bỏ thành phần</button>
+      </div>{% endfor %}
+      </div>
+      <div><button type="button" class="phu-btn nho" id="them-tp">+ Thêm thành phần</button></div>
+    </fieldset>
+    <div class="nut"><button>Thêm thuốc</button><a class="btn phu-btn" href="{{ url_for('danh_muc.thuoc') }}">Hủy bỏ</a></div>
+  </form>
+<script>
+(() => {
+  const ds = document.getElementById('ds-tp');
+  const capNhat = () => ds.querySelectorAll('.bo-tp').forEach(n => n.hidden = ds.children.length === 1);
+  document.getElementById('them-tp').addEventListener('click', () => {
+    const dong = ds.firstElementChild.cloneNode(true);
+    dong.querySelector('select').value = '';
+    dong.querySelector('input').value = '';
+    ds.append(dong); capNhat(); dong.querySelector('select').focus();
+  });
+  ds.addEventListener('click', e => { if (e.target.closest('.bo-tp')) { e.target.closest('.dong-tp').remove(); capNhat(); } });
+  capNhat();
+})();
+</script>
+{% endblock %}

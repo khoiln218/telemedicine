@@ -5,6 +5,7 @@ from flask import Blueprint, abort, flash, jsonify, redirect, render_template, r
 
 import auth
 import db
+import phan_trang
 from lich_hen import TRANG_THAI
 
 bp = Blueprint("benh_nhan", __name__, url_prefix="/benh-nhan")
@@ -36,9 +37,10 @@ def danh_sach():
     q = request.args.get("q", "").strip()
     with db.phien_lam_viec(session["user"]) as conn:
         rows = conn.execute(
-            "SELECT * FROM benh_nhan WHERE %(q)s = '' OR ho_ten ILIKE '%%' || %(q)s || '%%' OR sdt LIKE %(q)s || '%%'"
-            " ORDER BY ma_bn DESC LIMIT 100", {"q": q}).fetchall()
-    return render_template("benh_nhan_ds.html", rows=rows, q=q)
+            "SELECT *, count(*) OVER() AS tong FROM benh_nhan WHERE %(q)s = '' OR ho_ten ILIKE '%%' || %(q)s || '%%' OR sdt LIKE %(q)s || '%%'"
+            " ORDER BY ma_bn DESC LIMIT %(lim)s OFFSET %(off)s",
+            dict(zip(("lim", "off"), phan_trang.gioi_han()), q=q)).fetchall()
+    return render_template("benh_nhan_ds.html", rows=rows, q=q, p=phan_trang.thong_tin(rows))
 
 
 @bp.route("/them", methods=["GET", "POST"])

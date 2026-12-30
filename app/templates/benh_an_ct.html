@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% from "_duong_dan.html" import duong_dan with context %}
 {% block title %}Bệnh án · {{ bn.ho_ten }}{% endblock %}
 {% block content %}
-<div class="tieu-de"><div><a href="{{ url_for('benh_an.danh_sach') }}">‹ Bệnh án</a>
+<div class="tieu-de"><div>{{ duong_dan([('Bệnh án', url_for('benh_an.danh_sach'))], bn.ho_ten) }}
 <h1>{{ bn.ho_ten }} <small>mã {{ bn.ma_bn }}</small></h1>
 <p>Sinh {{ bn.ngay_sinh.strftime('%d/%m/%Y') }} · {{ 'Nam' if bn.gioi_tinh == 'NAM' else 'Nữ' }}</p></div></div>
 <div class="hai-cot">

@@ -1,9 +1,22 @@
 {% extends "base.html" %}
-{% block title %}Lỗi {{ ma }}{% endblock %}
+{% block title %}{{ tieu_de }}{% endblock %}
 {% block content %}
-<div class="card mau hep">
-  <h1>Lỗi {{ ma }}</h1>
-  <p>{{ noi_dung }}</p>
-  <div><a class="btn phu-btn" href="{{ url_for('home') }}">Về trang chủ</a></div>
+<div class="card trang-loi">
+  <span class="hinh" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    {% if ma == 403 %}<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+    {% elif ma == 404 %}<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8.5 11h5"/>
+    {% elif ma == 503 %}<path d="M9 2v5M15 2v5M7 7h10v4a5 5 0 0 1-10 0zM12 16v6M3 3l18 18"/>
+    {% else %}<path d="M12 3 2 20h20zM12 10v4M12 17.5v.01"/>{% endif %}
+    </svg>
+  </span>
+  <p class="ma">Lỗi {{ ma }}</p>
+  <h1>{{ tieu_de }}</h1>
+  <p class="phu-lon">{{ noi_dung }}</p>
+  <div class="nut">
+    {% if ma >= 500 %}<button type="button" onclick="location.reload()">Thử lại</button>{% endif %}
+    <a class="btn{{ ' phu-btn' if ma >= 500 }}" href="{{ url_for('home') }}">Về trang chủ</a>
+    <button type="button" class="phu-btn" onclick="history.back()">Quay lại</button>
+  </div>
 </div>
 {% endblock %}
