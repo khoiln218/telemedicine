@@ -49,13 +49,18 @@ def _doc_dong_thuoc(f):
 @auth.can_vai_tro("BAC_SI")
 def danh_sach():
     user = session["user"]
+    trang = request.args.get("trang", 1, type=int)
+    trang = max(1, trang)
+    so_moi_trang = 50
     with db.phien_lam_viec(user) as conn:
         rows = conn.execute(
             "SELECT l.ma_lh, l.ma_bn, l.thoi_gian_bd, l.ly_do_kham, bn.ho_ten, k.ma_lan_kham"
             " FROM lich_hen l JOIN benh_nhan bn USING (ma_bn) LEFT JOIN lan_kham k USING (ma_lh)"
             " WHERE l.ma_bac_si = %s AND l.trang_thai = 'HOAN_THANH'"
-            " ORDER BY l.thoi_gian_bd DESC LIMIT 100", (user["ma_nv"],)).fetchall()
-    return render_template("benh_an_ds.html", rows=rows)
+            " ORDER BY (k.ma_lan_kham IS NOT NULL), l.thoi_gian_bd DESC, l.ma_lh DESC"
+            " LIMIT %s OFFSET %s", (user["ma_nv"], so_moi_trang + 1, (trang - 1) * so_moi_trang)).fetchall()
+    return render_template("benh_an_ds.html", rows=rows[:so_moi_trang], trang=trang,
+                           co_trang_sau=len(rows) > so_moi_trang)
 
 
 def _lich_su(conn, ma_bn):
@@ -98,9 +103,13 @@ def cua_toi():
     # Chỉ đọc view đã cấp cho bệnh nhân; ma_bn do backend đặt trong transaction.
     with db.phien_lam_viec(session["user"]) as conn:
         rows = conn.execute(
-            "SELECT * FROM v_ho_so_cua_toi ORDER BY thoi_diem_kham DESC").fetchall()
+            "SELECT * FROM v_ho_so_cua_toi ORDER BY thoi_diem_kham DESC, ma_lan_kham DESC").fetchall()
         di_ung = conn.execute("SELECT * FROM v_di_ung_cua_toi ORDER BY ten_hoat_chat").fetchall()
-    return render_template("benh_an_cua_toi.html", rows=rows, di_ung=di_ung)
+    # dict giữ thứ tự lần xuất hiện theo thời gian khám.
+    lan = {}
+    for r in rows:
+        lan.setdefault(r["ma_lan_kham"], {"grouper": r["ma_lan_kham"], "list": []})["list"].append(r)
+    return render_template("benh_an_cua_toi.html", lan=lan.values(), di_ung=di_ung)
 
 
 @bp.route("/kham/<int:ma_lh>", methods=["GET", "POST"])
@@ -211,6 +220,29 @@ def huy_don(ma_don):
         return redirect(url_for("benh_an.chi_tiet", ma_bn=d["ma_bn"]))
     except psycopg.Error as e:
         flash("Không hủy được đơn: " + db.loi_csdl(e))
+        return redirect(url_for("benh_an.danh_sach"))
+
+
+@bp.post("/chan-doan/<int:ma_chan_doan>/huy")
+@auth.can_vai_tro("BAC_SI")
+def huy_chan_doan(ma_chan_doan):
+    user = session["user"]
+    try:
+        with db.phien_lam_viec(user) as conn:
+            c = conn.execute(
+                "SELECT cd.ma_chan_doan, l.ma_bn FROM chan_doan cd"
+                " JOIN lan_kham k USING (ma_lan_kham) JOIN lich_hen l USING (ma_lh)"
+                " WHERE cd.ma_chan_doan = %s AND l.ma_bac_si = %s AND cd.trang_thai = 'HIEU_LUC'",
+                (ma_chan_doan, user["ma_nv"])).fetchone()
+            if not c:
+                abort(404)
+            # Trigger BR-C03 chặn hủy chẩn đoán cuối nếu còn đơn hiệu lực.
+            conn.execute("UPDATE chan_doan SET trang_thai = 'DA_HUY' WHERE ma_chan_doan = %s",
+                         (ma_chan_doan,))
+        flash("Đã hủy chẩn đoán, lịch sử được giữ lại.", "ok")
+        return redirect(url_for("benh_an.chi_tiet", ma_bn=c["ma_bn"]))
+    except psycopg.Error as e:
+        flash("Không hủy được chẩn đoán: " + db.loi_csdl(e))
         return redirect(url_for("benh_an.danh_sach"))
 
 

@@ -92,6 +92,23 @@ legend { font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 12px; }
 .luoi { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end; }
 .hang { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
 .hang > label { flex: 0 1 auto; }
+
+/* Chẩn đoán và thao tác trong lịch sử khám */
+.ds-chan-doan { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.muc-chan-doan { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%; }
+.muc-chan-doan .bd { white-space: normal; overflow-wrap: anywhere; }
+.thao-tac-chan-doan { position: relative; }
+.thao-tac-chan-doan summary { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px;
+  border: 1px solid var(--vien); border-radius: 8px; background: #fff; color: var(--chu-2);
+  font-size: 12px; font-weight: 600; cursor: pointer; list-style: none; }
+.thao-tac-chan-doan summary::-webkit-details-marker { display: none; }
+.thao-tac-chan-doan summary::after { content: "▾"; margin-left: 6px; }
+.thao-tac-chan-doan summary:hover, .thao-tac-chan-doan[open] summary { background: var(--nhat); color: var(--dam); }
+.thao-tac-chan-doan summary:focus-visible { outline: 2px solid var(--chinh); outline-offset: 2px; }
+.thao-tac-chan-doan form { position: absolute; z-index: 2; left: 0; top: 100%;
+  margin-top: 0;
+  padding: 6px; border: 1px solid var(--vien); border-radius: 10px; background: #fff; box-shadow: 0 4px 12px #1b243020; }
+.thao-tac-chan-doan button { white-space: nowrap; }
 .nut { display: flex; flex-wrap: wrap; gap: 10px; }
 .chip-bn { min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 8px; background: #F2F6FB; }
 .chip-bn.sai { background: var(--loi-nen); border: 1px solid var(--loi); color: var(--loi-chu); }
