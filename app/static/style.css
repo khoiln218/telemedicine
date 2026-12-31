@@ -149,10 +149,13 @@ legend { font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 12px; }
 .hang { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
 .hang > label { flex: 0 1 auto; }
 
+/* Cảnh báo tại dòng thuốc có hoạt chất bệnh nhân dị ứng */
+.loi-di-ung { align-self: center; color: var(--loi); font-size: 13px; font-weight: 600; }
+
 /* Chẩn đoán và thao tác trong lịch sử khám */
 .ds-chan-doan { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .muc-chan-doan { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%; }
-.muc-chan-doan .bd { white-space: normal; overflow-wrap: anywhere; }
+.ds-chan-doan .bd { white-space: normal; overflow-wrap: anywhere; }
 .thao-tac-chan-doan { position: relative; }
 .thao-tac-chan-doan summary { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px;
   border: 1px solid var(--vien); border-radius: 8px; background: #fff; color: var(--chu-2);

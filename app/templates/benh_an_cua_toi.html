@@ -8,7 +8,7 @@
 {% for k in lan %}
 <article class="card mau" id="lk-{{ k.grouper }}"><h2>Lần khám {{ k.grouper }}</h2>
 <p>{{ k.list[0].thoi_diem_kham.strftime('%d/%m/%Y %H:%M') }} · {{ k.list[0].tom_tat }}</p>
-<div class="hang">{% for c in k.list|unique(attribute='ma_chan_doan') if c.ma_chan_doan %}
+<div class="ds-chan-doan">{% for c in k.list|unique(attribute='ma_chan_doan') if c.ma_chan_doan %}
 <span class="bd bd-DA_XAC_NHAN">{{ c.ma_icd10 }} · {{ c.mo_ta_chan_doan }}</span>{% endfor %}</div>
 {% for d in k.list|selectattr('ma_don')|groupby('ma_don') %}
 <div class="card mau"><b>Đơn {{ d.grouper }}</b><table><tr><th>Thuốc</th><th>SL</th><th>Liều dùng</th></tr>
