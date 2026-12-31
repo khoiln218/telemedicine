@@ -50,7 +50,7 @@
     <label>Bác sĩ
       <select name="ma_bac_si">
         <option value="">Mọi bác sĩ</option>
-        {% for b in bac_si %}<option value="{{ b.ma_nv }}" {{ 'selected' if loc_bs == b.ma_nv|string }}>{{ b.ho_ten }} – {{ b.chuyen_khoa }}</option>{% endfor %}
+        {% for b in bac_si %}<option value="{{ b.ma_nv }}" {{ 'selected' if loc_bs == b.ma_nv }}>{{ b.ho_ten }} – {{ b.chuyen_khoa }}</option>{% endfor %}
       </select>
     </label>
     {% else %}

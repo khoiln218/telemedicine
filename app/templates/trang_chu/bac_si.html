@@ -12,7 +12,7 @@
   {% for l in d.lich %}<tr><td>{{ l.ma_lh }}</td><td>{{ l.thoi_gian_bd.strftime('%H:%M') }}</td>
   <td><a href="{{ url_for('benh_an.chi_tiet', ma_bn=l.ma_bn) }}">{{ l.ho_ten }}</a><div class="phu">{{ l.ly_do_kham }}</div></td>
   <td><span class="bd bd-{{ l.trang_thai }}">{{ TRANG_THAI[l.trang_thai] }}</span></td>
-  <td>{% if l.trang_thai in ('DA_XAC_NHAN', 'HOAN_THANH') and not l.ma_lan_kham %}
+  <td>{% if l.kham_duoc and not l.ma_lan_kham %}
   <a class="btn nho" href="{{ url_for('benh_an.kham', ma_lh=l.ma_lh) }}">{{ 'Khám' if l.trang_thai == 'DA_XAC_NHAN' else 'Ghi lần khám' }}</a>
   {% elif l.ma_lan_kham %}<span class="bd bd-HOAN_THANH">Đã ghi</span>
   {% else %}<span class="phu">—</span>{% endif %}</td></tr>

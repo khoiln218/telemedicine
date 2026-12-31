@@ -177,6 +177,13 @@ Muốn giữ CSDL hiện tại thì thêm `-v db=ten_csdl_khac`. Ngày trong d�
 psql -d telemedicine -f sql/tests.sql      # in kết quả từng ca, mỗi mảng một dòng tổng; ROLLBACK cuối
 ```
 
+Test màn hình mảng B, C của ứng dụng (đăng nhập, gửi form, đối chiếu CSDL); cần `app/.env` và `psql` trong PATH:
+
+```bash
+cd app && source .venv/bin/activate
+python -m unittest discover tests          # xóa, tạo lại CSDL riêng telemedicine_thu; không đụng telemedicine
+```
+
 `schema.sql` gọi `A_schema.sql`, `B_schema.sql`, `C_schema.sql`; trigger/view chạy sau toàn bộ schema vì trigger
 mảng A đọc bảng lịch hẹn của B. Ba file test đều cần `rbac.sql` (có ca thử quyền theo vai trò); `tests_A.sql`,
 `tests_B.sql` tự tạo dữ liệu thử nên chạy được cả khi chưa có dữ liệu mẫu, `tests_C.sql` cần dữ liệu mẫu. `seed.sql` chỉ chạy trên CSDL vừa tạo schema (mã cố định); ngày trong dữ liệu

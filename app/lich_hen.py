@@ -28,6 +28,11 @@ BANG_GIA = [
 thong_bao_loi = db.loi_csdl
 
 
+def kham_duoc(lich):
+    """Bác sĩ ghi được lần khám: lịch đã xác nhận hoặc hoàn thành, và đã đến ngày hẹn."""
+    return lich["trang_thai"] in ("DA_XAC_NHAN", "HOAN_THANH") and lich["thoi_gian_bd"].date() <= date.today()
+
+
 def _gio(a, b):
     return f"{a.strftime('%d/%m %H:%M')}–{b.strftime('%H:%M')}"
 
@@ -84,7 +89,7 @@ def danh_sach():
     ngay = _ngay(request.args.get("ngay"))
     # Bác sĩ xem được mọi lịch hẹn (T08 mục 5); mặc định chỉ hiện lịch của mình
     cua_toi = user["vai_tro"] == "BAC_SI" and request.args.get("tat_ca") != "1"
-    loc_bs = request.args.get("ma_bac_si", "") if user["vai_tro"] == "LE_TAN" else ""
+    loc_bs = request.args.get("ma_bac_si", type=int) if user["vai_tro"] == "LE_TAN" else None
     bac_si = sap_toi = None
     with db.phien_lam_viec(user) as conn:
         if user["vai_tro"] == "BENH_NHAN":   # chỉ có view v_lich_hen_cua_toi (BR-B08)
@@ -109,7 +114,7 @@ def danh_sach():
                 " LEFT JOIN chuyen_khoa ck ON ck.ma_chuyen_khoa = bck.ma_chuyen_khoa"
                 " WHERE l.thoi_gian_bd >= %(d)s::date AND l.thoi_gian_bd < %(d)s::date + 1"
                 + (" AND l.ma_bac_si = %(nv)s" if cua_toi else "")
-                + (" AND l.ma_bac_si = %(bs)s::int" if loc_bs else "")
+                + (" AND l.ma_bac_si = %(bs)s" if loc_bs else "")
                 + " ORDER BY l.thoi_gian_bd, l.ma_lh LIMIT %(lim)s OFFSET %(off)s",
                 dict(zip(("lim", "off"), phan_trang.gioi_han()), d=ngay, nv=user["ma_nv"], bs=loc_bs)).fetchall()
             if user["vai_tro"] == "LE_TAN":
@@ -135,8 +140,8 @@ def _gan_link_benh_an(conn, user, rows):
         for r in rows:
             ma_lan_kham, ma_bac_si = lan[r["ma_lh"]]
             r["da_ghi"] = ma_lan_kham is not None and ma_bac_si == user["ma_nv"]
-            # Lịch đã xác nhận hoặc hoàn thành của mình mà chưa ghi lần khám: mở thẳng form ghi (BR-C02)
-            if r["trang_thai"] in ("DA_XAC_NHAN", "HOAN_THANH") and not ma_lan_kham and ma_bac_si == user["ma_nv"]:
+            # Lịch của mình đã đến ngày khám mà chưa ghi lần khám: mở thẳng form ghi (BR-C02)
+            if kham_duoc(r) and not ma_lan_kham and ma_bac_si == user["ma_nv"]:
                 r["url"] = url_for("benh_an.kham", ma_lh=r["ma_lh"])
                 r["nut_kham"] = "Khám" if r["trang_thai"] == "DA_XAC_NHAN" else "Ghi lần khám"
             else:
@@ -244,6 +249,19 @@ def _loi_gio(e):
     return (e.diag.constraint_name or "").startswith("ex_lich_hen") or (e.diag.message_primary or "").startswith("BR-B01")
 
 
+def _loi_chon_gio(f, bd_cu=None):
+    """Lỗi ở giờ khám gửi lên, None nếu hợp lệ. Sửa lịch mà giữ nguyên giờ `bd_cu` thì không xét giờ đã qua."""
+    if not (f.get("bd") and f.get("kt")):
+        return "Chưa chọn giờ khám: bấm một ô Trống ở khung giờ bác sĩ."
+    try:
+        bd = datetime.fromisoformat(f["bd"]).replace(tzinfo=None)
+    except ValueError:
+        return "Giờ khám không hợp lệ."
+    if bd != bd_cu and bd < datetime.now():
+        return "Giờ khám đã qua: chọn một ô Trống khác."
+    return None
+
+
 def _form(user, f, sua=None, **kw):
     with db.phien_lam_viec(user) as conn:
         bac_si = _bac_si(conn, phong=True)
@@ -292,8 +310,8 @@ def dat():
     user = session["user"]
     f = request.form if request.method == "POST" else request.args
     if request.method == "POST":
-        if not (f.get("bd") and f.get("kt")):
-            return _form(user, f, loi="Chưa chọn giờ khám: bấm một ô Trống ở khung giờ bác sĩ.", loi_gio=True)
+        if loi := _loi_chon_gio(f):
+            return _form(user, f, loi=loi, loi_gio=True)
         bn = None
         try:
             with db.phien_lam_viec(user) as conn:
@@ -327,8 +345,8 @@ def sua(ma_lh):
         abort(404)
     if request.method == "POST":
         f = request.form
-        if not (f.get("bd") and f.get("kt")):
-            return _form(user, f, sua=lh, loi="Chưa chọn giờ khám: bấm một ô Trống ở khung giờ bác sĩ.", loi_gio=True)
+        if loi := _loi_chon_gio(f, lh["thoi_gian_bd"]):
+            return _form(user, f, sua=lh, loi=loi, loi_gio=True)
         try:
             with db.phien_lam_viec(user) as conn:   # bệnh nhân không đổi; lịch hủy, vắng mặt không chiếm giờ
                 conn.execute(
@@ -357,8 +375,11 @@ def doi_trang_thai(ma_lh):
     moi = request.form["trang_thai"]
     try:
         with db.phien_lam_viec(session["user"]) as conn:
-            conn.execute("UPDATE lich_hen SET trang_thai = %s WHERE ma_lh = %s", (moi, ma_lh))
-        flash(f"Lịch hẹn {ma_lh} chuyển sang {TRANG_THAI.get(moi, moi)}.", "ok")
+            so = conn.execute("UPDATE lich_hen SET trang_thai = %s WHERE ma_lh = %s", (moi, ma_lh)).rowcount
+        if so:
+            flash(f"Lịch hẹn {ma_lh} chuyển sang {TRANG_THAI.get(moi, moi)}.", "ok")
+        else:
+            flash(f"Không đổi được trạng thái: không có lịch hẹn {ma_lh}.")
     except psycopg.Error as e:
         flash("Không đổi được trạng thái: " + thong_bao_loi(e))
     return redirect(request.referrer or url_for("lich_hen.danh_sach"))
