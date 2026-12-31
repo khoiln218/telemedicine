@@ -22,7 +22,7 @@ docs/            Báo cáo (docx), kế hoạch (xlsx)
   5_anh-xa/      Ánh xạ ERD → lược đồ quan hệ (T19–T21)
   6_chuan-hoa/   Phụ thuộc hàm, khóa, chứng minh chuẩn hóa (T22–T28)
   8_giao-dien/   Bản thiết kế giao diện (HTML tĩnh, mở index.html): chung/, mang-A/, mang-B/, mang-C/, trang-chu/ (dashboard theo vai trò)
-  9_demo/        Kịch bản demo mảng C và ảnh chụp các màn hình (anh-man-hinh/)
+  9_demo/        Slide và kịch bản demo (T51), script lấy dữ liệu demo, ảnh chụp các màn hình (anh-man-hinh/)
 sql/             Script SQL – xem thứ tự chạy bên dưới
 app/             Ứng dụng Flask (GĐ4, tuần 11)
 ```
@@ -158,7 +158,9 @@ Màn hình mảng C (T50):
 | Quản trị danh mục | Trang chủ thống kê danh mục thuốc, hoạt chất và ICD-10 |
 
 Luồng ghi lần khám và đơn lưu trong giao dịch; lỗi BR-C01 hiển thị khi thuốc chứa hoạt chất dị ứng.
-Kịch bản trình bày và câu hỏi diễn tập mảng C: [T50–T51–T53](docs/9_demo/T50_T51_Demo_MangC.md).
+Kịch bản demo cả ba mảng, phân vai, cách chuẩn bị: [T51](docs/9_demo/T51_KichBan_Demo.md).
+Slide thuyết trình: [T51_Slide_G5.pptx](docs/9_demo/T51_Slide_G5.pptx).
+Đặc tả và câu hỏi diễn tập mảng C: [T50–T51–T53](docs/9_demo/T50_T51_Demo_MangC.md).
 
 ## Chạy script SQL
 
