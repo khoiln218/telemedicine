@@ -5,11 +5,9 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, s
 import auth
 import db
 import phan_trang
+from lich_hen import kham_duoc
 
 bp = Blueprint("benh_an", __name__, url_prefix="/benh-an")
-
-
-KHAM_DUOC = ("DA_XAC_NHAN", "HOAN_THANH")
 
 
 def _lich_cua_bac_si(conn, ma_lh, user):
@@ -117,8 +115,9 @@ def kham(ma_lh):
         lich = _lich_cua_bac_si(conn, ma_lh, user)
         if lich is None:
             abort(404)
-        if lich["trang_thai"] not in KHAM_DUOC:
-            abort(403)
+        if not kham_duoc(lich):
+            flash(f"Lịch {ma_lh} chưa ghi được lần khám: lịch phải được xác nhận và đã đến ngày hẹn.")
+            return redirect(url_for("lich_hen.danh_sach", ngay=lich["thoi_gian_bd"].date().isoformat()))
         di_ung = _di_ung(conn, lich["ma_bn"])
         icd = conn.execute("SELECT * FROM ma_icd10 ORDER BY ma_icd10").fetchall()
         thuoc = _danh_muc_ke_don(conn)
@@ -136,7 +135,7 @@ def kham(ma_lh):
             with db.phien_lam_viec(user) as conn:
                 # Kiểm tra lại trong giao dịch; trigger vẫn là nơi kiểm soát cuối cùng.
                 hien_tai = _lich_cua_bac_si(conn, ma_lh, user)
-                if not hien_tai or hien_tai["trang_thai"] not in KHAM_DUOC:
+                if not hien_tai or not kham_duoc(hien_tai):
                     abort(403)
                 # Bác sĩ lưu lần khám thì lịch chuyển hoàn thành, trong cùng giao dịch (BR-B08, BR-C02)
                 if hien_tai["trang_thai"] == "DA_XAC_NHAN":

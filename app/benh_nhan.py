@@ -112,13 +112,16 @@ def chi_tiet(ma_bn):
 def lap_giay(ma_bn):
     f = request.form
     try:
+        het_han = date.today() + timedelta(days=int(f["so_ngay"]))
         with db.phien_lam_viec(session["user"]) as conn:
             ma = conn.execute(
                 "INSERT INTO giay_chuyen_khoa (ly_do, ngay_het_han, ma_bn, ma_bac_si_lap, ma_chuyen_khoa)"
                 " VALUES (%s, %s, %s, %s, %s) RETURNING ma_giay",
-                (f["ly_do"].strip(), date.today() + timedelta(days=int(f["so_ngay"])), ma_bn,
+                (f["ly_do"].strip(), het_han, ma_bn,
                  session["user"]["ma_nv"], f["ma_chuyen_khoa"])).fetchone()["ma_giay"]
         flash(f"Đã lập giấy chuyển khoa mã {ma}.", "ok")
+    except (ValueError, OverflowError):
+        flash("Không lập được giấy chuyển: số ngày hiệu lực không hợp lệ.")
     except psycopg.Error as e:
         flash("Không lập được giấy chuyển: " + db.loi_csdl(e))
     return redirect(url_for("benh_nhan.chi_tiet", ma_bn=ma_bn))

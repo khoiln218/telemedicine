@@ -7,6 +7,7 @@ phần lịch hẹn của bệnh nhân; vai trò khác dùng trang chủ đơn g
 from datetime import date, datetime, time, timedelta
 
 import config
+from lich_hen import kham_duoc
 
 O_PHUT = 30   # độ dài một ô lịch hẹn (phút), như form đặt lịch
 
@@ -147,6 +148,8 @@ def bac_si(conn, ma_nv, ngay):
         " JOIN benh_nhan bn USING (ma_bn) LEFT JOIN lan_kham k USING (ma_lh)"
         " WHERE l.ma_bac_si = %s AND l.thoi_gian_bd::date = %s ORDER BY l.thoi_gian_bd",
         (ma_nv, ngay)).fetchall()
+    for l in lich:
+        l["kham_duoc"] = kham_duoc(l)
     so = conn.execute(
         "SELECT count(*) AS tong FROM lan_kham k JOIN lich_hen l USING (ma_lh)"
         " WHERE l.ma_bac_si = %s AND k.thoi_diem_kham >= %s::date - 30"
