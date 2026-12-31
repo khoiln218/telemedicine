@@ -77,7 +77,7 @@ Loại theo SBVR: **cấu trúc** là điều luôn đúng với dữ liệu; **
 - Không cấp số thứ tự khám; mỗi lịch hẹn có khoảng giờ riêng.
 - Tư vấn từ xa dùng chung lần khám, chẩn đoán, đơn thuốc với khám trực tiếp; không kiểm tra bệnh có thuộc danh mục được khám từ xa (Thông tư 30/2023/TT-BYT).
 - Giấy chuyển chuyên khoa là quy trình nội bộ trong một phòng khám, không liên quan chuyển người bệnh theo BHYT.
-- Lễ tân là nhân viên (mảng A). Lễ tân chuyển mọi trạng thái lịch hẹn, kể cả hoàn thành.
+- Lễ tân là nhân viên (mảng A). Lễ tân xác nhận, hủy lịch hẹn và ghi vắng mặt; chỉ bác sĩ của lịch hẹn chuyển lịch sang hoàn thành, khi lưu lần khám (BR-B08).
 - Có 6 vai trò cố định, trong đó quản trị tách theo mảng: nhân sự (A), tài khoản (B), danh mục (C); mỗi tài khoản mang đúng một vai trò. Mật khẩu không lưu ở dạng đọc được.
 - Bác sĩ xem được mọi lịch hẹn, không chỉ lịch của mình.
 - Giấy chuyển "còn hạn" (BR-B03) tính theo ngày hẹn: ngày hẹn nằm trong khoảng từ ngày lập đến ngày hết hạn của giấy.
